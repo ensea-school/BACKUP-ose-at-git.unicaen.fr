@@ -156,46 +156,6 @@ $.widget("ose.enseignements", {
     },
 
 
-    setRealisesFromPrevus: function () {
-        var services = '';
-        var that = this;
-        this.element.find("table.service tr.service-ligne").each(function () {
-            if (services != '') services += ',';
-            services += $(this).data('id');
-        });
-        $.get(
-            unicaenVue.url("enseignement/constatation"),
-            {services: services},
-            function (data) {
-                if (data != 'OK') {
-                    that.element.find("#prevu-to-realise-modal").modal('hide');
-                    that.element.find("#prevu-to-realise-modal").after('<div style="margin-top:.5em">'+data+'</div>');
-                } else {
-                    window.location.reload();
-                }
-            }
-        );
-    },
-
-
-    setPrevusFromPrevus: function () {
-        var that = this;
-        that.element.find('#prevu-to-prevu-attente').show();
-        $.get(
-            unicaenVue.url("enseignement/initialisation/:intervenant", {intervenant: this.getElementPrevuToPrevu().data('intervenant')}),
-            {},
-            function (data) {
-                if (data != 'OK') {
-                    that.element.find("#prevu-to-prevu-modal").modal('hide');
-                    that.element.find("#prevu-to-prevu-modal").after('<div style="margin-top:.5em">'+data+'</div>');
-                } else {
-                    window.location.reload();
-                }
-            }
-        );
-    },
-
-
     init2: function () {
         var that = this;
         this.element.find(".service-details-button").off();
@@ -246,12 +206,6 @@ $.widget("ose.enseignements", {
         });
         this.element.find(".service-hide-all-details").on('click', function () {
             that.hideAllDetails();
-        });
-        this.element.find(".prevu-to-realise").on('click', function () {
-            that.setRealisesFromPrevus();
-        });
-        this.getElementPrevuToPrevu().on('click', function () {
-            that.setPrevusFromPrevus();
         });
         this.init2();
 
@@ -305,12 +259,6 @@ $.widget("ose.enseignements", {
             }
             that.onAfterSaisie(serviceId);
         });
-    }
-    ,
-
-
-    getElementPrevuToPrevu: function () {
-        return this.element.find(".prevu-to-prevu")
     }
 })
 ;

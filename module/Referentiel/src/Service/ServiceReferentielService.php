@@ -362,17 +362,6 @@ class ServiceReferentielService extends AbstractEntityService
                 $premier = reset($items);
                 $service = $transfert['service'];
 
-                if ($service) {
-                    foreach ($service->getVolumeHoraireReferentiel() as $volumeHoraireExistant) {
-                        if ($volumeHoraireExistant->estNonHistorise()
-                            && $volumeHoraireExistant->getTypeVolumeHoraire()
-                            && $volumeHoraireExistant->getTypeVolumeHoraire()->getId() === $premier['type-volume-horaire']->getId()) {
-                            // Le remplacement historise les heures prévisionnelles existantes, même validées.
-                            $volumeHoraireExistant->setRemove(true);
-                        }
-                    }
-                }
-
                 if (!$service) {
                     $service = $this->newEntity();
                     $service->setIntervenant($intervenant);
@@ -381,18 +370,16 @@ class ServiceReferentielService extends AbstractEntityService
                     $service->setTag($premier['tag']);
                     $service->setMotifNonPaiement($premier['motif-non-paiement']);
                     $service->setCommentaires($premier['commentaires']);
-                    $service->setTypeVolumeHoraire($premier['type-volume-horaire']);
                 }
+                $service->setTypeVolumeHoraire($premier['type-volume-horaire']);
 
-                foreach ($items as $o) {
-                    $volumeHoraire = $this->getServiceVolumeHoraireReferentiel()->newEntity();
-                    $volumeHoraire->setTypeVolumeHoraire($o['type-volume-horaire']);
-                    $volumeHoraire->setHeures($o['heures']);
-                    $volumeHoraire->setServiceReferentiel($service);
-                    $service->addVolumeHoraireReferentiel($volumeHoraire);
-                }
+                // Remplacement : le prévisionnel prend la valeur des heures reportées.
+                // setHeures() respecte les VH validés ou importés : il ajuste ce qui est modifiable
+                // et crée un VH de régularisation (éventuellement négatif) pour le reste.
+                $service->getVolumeHoraireReferentielListe()
+                    ->setTypeVolumeHoraire($premier['type-volume-horaire'])
+                    ->setHeures(array_sum(array_column($items, 'heures')));
 
-                $service->setHistoDestructeur(null);
                 $this->save($service);
             }
 

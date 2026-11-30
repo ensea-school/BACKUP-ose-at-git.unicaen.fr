@@ -1,38 +1,33 @@
 <?php
 
 /**
- * @var $form                                         IntervenantDossierForm
- * @var $fieldsetRules                                Array
- * @var $champsAutresAvantRecrutement                 \Application\Entity\Collection
- * @var $champsAutresApresRecrutement                 \Application\Entity\Collection
- * @var $tblDossier                                   \Dossier\Entity\Db\TblDossier
+ * @var $role                         \Application\Entity\Db\Role
+ * @var $intervenant                  \Intervenant\Entity\Db\Intervenant
+ * @var $intervenantDossier           \Dossier\Entity\Db\IntervenantDossier
+ * @var $intervenantDossierValidation \Application\Entity\Db\Validation
+ * @var $intervenantDossierStatut     \Intervenant\Entity\Db\Statut
+ * @var $fieldsetRules                Array
+ * @var $champsAutres                 \Application\Entity\Collection
  */
 
 
-use Application\Provider\Privileges;
+use Application\Entity\Db\WfEtape;
 use Dossier\Assertion\IntervenantDossierAssertion;
-use Dossier\Form\IntervenantDossierForm;
-use Workflow\Entity\Db\WorkflowEtape;
 
-$intervenantDossier         = $tblDossier->getDossier();
-$viewDonneesComplementaires = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_VISUALISATION_COMP);
-$editIdentite               = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_IDENTITE_EDITION);
-$editAdresse                = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_ADRESSE_EDITION);
-$editContact                = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_CONTACT_EDITION);
-$editInsee                  = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_INSEE_EDITION);
-$editIban                   = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_BANQUE_EDITION);
-$editEmployeur              = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_EMPLOYEUR_EDITION);
-$canValider                 = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_VALIDATION);
-$canDevalider               = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_DEVALIDATION);
-$canEdit                    = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_EDITION);
-$canValiderComplementaire   = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_VALIDATION_COMP);
-$canDevaliderComplementaire = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_DEVALIDATION_COMP);
-$canEditComplementaire      = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_EDITION_COMP);
-$canSupprimer               = $this->isAllowed($intervenantDossier, Privileges::DOSSIER_SUPPRESSION);
-$formErrors                 = $this->formErrors($form);
+$editIdentite  = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_EDIT_IDENTITE);
+$editAdresse   = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_EDIT_ADRESSE);
+$editContact   = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_EDIT_CONTACT);
+$editInsee     = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_EDIT_INSEE);
+$editIban      = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_EDIT_IBAN);
+$editEmployeur = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_EDIT_EMPLOYEUR);
+$canValider    = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_CAN_VALIDE);
+$canDevalider  = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_CAN_DEVALIDE);
+$canEdit       = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_CAN_EDIT);
+$canSupprimer  = $this->isAllowed($intervenant, IntervenantDossierAssertion::PRIV_CAN_SUPPRIME);
+$formErrors    = $this->formErrors($form);
 
-$wfEtape = $tblDossier->getValidation() ? WorkflowEtape::DONNEES_PERSO_VALIDATION : WorkflowEtape::DONNEES_PERSO_SAISIE;
-$this->headTitle()->append($tblDossier->getIntervenant()->getPrenom() . " index.phtml" . $tblDossier->getIntervenant()->getNomUsuel())->append("Données personnelles");
+$nextEtape = $intervenantDossierValidation ? WfEtape::CODE_DONNEES_PERSO_VALIDATION : WfEtape::CODE_DONNEES_PERSO_SAISIE;
+$this->headTitle()->append($intervenant->getPrenom() . " index.phtml" . $intervenant->getNomUsuel())->append("Données personnelles");
 $fieldsets = $form->getFieldsets();
 ?>
 
@@ -64,47 +59,42 @@ $fieldsets = $form->getFieldsets();
         height: 30px;
     }
 </style>
-<?php
-$this->intervenant($tblDossier->getIntervenant())->renderTitle('Données personnelles');
-echo $this->messenger()->addCurrentMessagesFromFlashMessenger()->addMessagesFromFlashMessenger();
-?>
+<?php $this->intervenant($intervenant)->renderTitle('Données personnelles'); ?>
 
-
-<!--Gestion des erreurs du formulaire-->
-<?php if (!empty($formErrors)): ?>
-    <?= $this->formErrors($form); ?>
-<?php endif; ?>
-
-<!--Affichage de l'horodatage pour le dossier de l'intervenant-->
-<?= $this->historique($tblDossier->getDossier()) ?>
-
-
-<?= $this->form()->openTag($form); ?>
-
-<!--DONNEES PERSONNELLES AVANT RECRUTEMENT-->
-
-<div class="card">
-    <?php if ($tblDossier->getValidation()): ?>
-        <div class="card-header text-light bg-success">
-            <h3>Données personnelles</h3>
-        </div>
-    <?php else: ?>
-        <div class="card-header text-light bg-primary">
-            <h3>Données personnelles</h3>
-        </div>
+<?php if ($intervenantDossierValidation): ?>
+<div class="bg-success" style="padding:10px;">
     <?php endif; ?>
-    <div class="card-body">
-        <p class="text-right"><span class="text-danger">*</span> champs obligatoires pour compléter vos données
-            personnelles
-        </p>
+
+    <?php
+
+
+    /**
+     * Message Importance des données perso.
+     *
+     * if (!$form->getObject()->getId()) {
+     * $msg = "Ces données sont indispensables pour éditer %s contrat et mettre en paiement %s heures d'enseignement.";
+     * if ($role->getIntervenant()) {
+     * $this->messenger()->addMessage(sprintf($msg, 'votre', 'vos'), 'warning');
+     * } else {
+     * $this->messenger()->addMessage(sprintf($msg, 'le', 'les'), 'warning');
+     * }
+     * } */
+
+
+    echo $this->messenger()->addCurrentMessagesFromFlashMessenger()->addMessagesFromFlashMessenger();
+    ?>
+
+    <!--Progression du dossier-->
+    <?php if (!empty($formErrors)): ?>
+        <?= $this->formErrors($form); ?>
+    <?php else: ?>
         <?php if (!empty($tblDossier)): ?>
-            <div class="messenger alert border">
-                <?php if ($tblDossier->isCompletAvantRecrutement() && $tblDossier->getValidation()): ?>
-                    Vos données personnelles sont maintenant <span style="font-size:1em;"
-                                                                   class="badge bg-success">Complètes</span> et
+            <div class="messenger alert <?= ($tblDossier->getCompletude()) ? 'alert-success' : 'alert-warning' ?> ">
+                <?php if ($tblDossier->getCompletude() && $intervenantDossierValidation): ?>
+                    Vos données personnelles sont maintenant <span style="font-size:1em;" class="badge bg-success">Complètes</span> et
                     <span
                             style="font-size:1em;" class="badge bg-success">Validées</span>
-                <?php elseif ($tblDossier->isCompletAvantRecrutement() && !$tblDossier->getValidation()): ?>
+                <?php elseif ($tblDossier->getCompletude() && !$intervenantDossierValidation): ?>
                     Vos données personnelles sont maintenant <span style="font-size:1em;"
                                                                    class="badge bg-success">complètes</span> et en attente de validation par nos services
                 <?php else: ?>
@@ -119,79 +109,100 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger()->addMessagesFrom
             </div>
         <?php endif; ?>
 
-        <?php if ($fieldsetRules['fieldset-statut'])  : ?>
-            <div class="row">
-                <?php
-                if ($canEdit) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formStatut', compact('form', 'tblDossier'));
-                } else {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formStatutView', compact('form', 'tblDossier'));
-                }
-                ?>
-            </div>
-        <?php endif; ?>
+    <?php endif; ?>
+    <!--Affichage de l'horodatage pour le dossier de l'intervenant-->
+    <?= $this->historique($intervenantDossier) ?>
 
-        <div class="row  display-flex">
-            <!--Identité-->
+    <?= $this->form()->openTag($form); ?>
+    <!-- legend champ obligatoire -->
+    <p class="text-right"><span class="text-danger">*</span> champs obligatoires pour compléter vos données personnelles
+    </p>
+
+    <?php if ($fieldsetRules['fieldset-statut'])  : ?>
+        <div class="row">
             <?php
-
-            if ($editIdentite && $canEdit) {
-                echo $this->partial('dossier/intervenant-dossier/partial/formIdentite', compact('form', 'tblDossier'));
+            if ($canEdit) {
+                echo $this->partial('dossier/intervenant-dossier/partial/formStatut', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
             } else {
-                echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteView', compact('form', 'tblDossier'));
+                echo $this->partial('dossier/intervenant-dossier/partial/formStatutView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
             }
-            if ($fieldsetRules['fieldset-identite-complementaire'] == 1) {
-                if ($editIdentite && $canEdit) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteComplementaire', compact('form', 'tblDossier'));
+            ?>
+        </div>
+    <?php endif; ?>
+
+
+
+    <?php if (empty($intervenantDossierStatut)): ?>
+    <div class="row  display-flex hidden">
+        <?php else: ?>
+        <div class="row  display-flex">
+            <?php endif; ?>
+
+            <?php
+            /*Fiedlset identite (toujours affiché)*/
+
+            if ($editIdentite) {
+                echo $this->partial('dossier/intervenant-dossier/partial/formIdentite', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
+            } else {
+                echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
+            }
+            /*Fiedlset identite complementaire*/
+
+            if ($fieldsetRules['fieldset-identite-complementaire']) {
+                if ($editIdentite) {
+                    echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteComplementaire', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 } else {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteComplementaireView', compact('form', 'tblDossier'));
+                    echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteComplementaireView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 }
             }
-            if ($fieldsetRules['fieldset-adresse'] == 1) {
-                if ($editAdresse && $canEdit) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formAdresse', compact('form', 'tblDossier'));
+
+            /*Fieldset Contact*/
+            if ($fieldsetRules['fieldset-contact']) {
+                if ($editContact) {
+                    echo $this->partial('dossier/intervenant-dossier/partial/formContact', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 } else {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formAdresseView', compact('form', 'tblDossier'));
+                    echo $this->partial('dossier/intervenant-dossier/partial/formContactView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 }
             }
-            if ($fieldsetRules['fieldset-contact'] == 1) {
-                if ($editContact && $canEdit) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formContact', compact('form', 'tblDossier'));
+
+            /*Fieldset Adresse*/
+            if ($fieldsetRules['fieldset-adresse']) {
+                if ($editAdresse) {
+                    echo $this->partial('dossier/intervenant-dossier/partial/formAdresse', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 } else {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formContactView', compact('form', 'tblDossier'));
+                    echo $this->partial('dossier/intervenant-dossier/partial/formAdresseView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 }
             }
-            if ($fieldsetRules['fieldset-iban'] == 1) {
-                if ($editIban && $canEdit) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formBancaire', compact('form', 'tblDossier'));
+            /*Fiedlset Insee*/
+            if ($fieldsetRules['fieldset-insee']) {
+                if ($editInsee) {
+                    echo $this->partial('dossier/intervenant-dossier/partial/formInsee', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 } else {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formBancaireView', compact('form', 'tblDossier'));
+                    echo $this->partial('dossier/intervenant-dossier/partial/formInseeView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 }
             }
-            if ($fieldsetRules['fieldset-insee'] == 1) {
-                if ($editInsee && $canEdit) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formInsee', compact('form', 'tblDossier'));
+            if ($fieldsetRules['fieldset-iban']) {
+                if ($editIban) {
+                    echo $this->partial('dossier/intervenant-dossier/partial/formBancaire', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 } else {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formInseeView', compact('form', 'tblDossier'));
+                    echo $this->partial('dossier/intervenant-dossier/partial/formBancaireView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 }
             }
             /*Fiedlset Employeur*/
-            if ($fieldsetRules['fieldset-employeur'] == 1) {
-                if ($editEmployeur && $canEdit) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formEmployeur', compact('form', 'tblDossier'));
+            if ($fieldsetRules['fieldset-employeur']) {
+                if ($editEmployeur) {
+                    echo $this->partial('dossier/intervenant-dossier/partial/formEmployeur', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 } else {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formEmployeurView', compact('form', 'tblDossier'));
+                    echo $this->partial('dossier/intervenant-dossier/partial/formEmployeurView', compact('form', 'intervenant', 'intervenantDossier', 'tblDossier'));
                 }
             }
             /*Fieldset Autres*/
-            if ($fieldsetRules['fieldset-autres-avant-recrutement'] == 1) {
-                echo $this->partial('dossier/intervenant-dossier/partial/formAutres', compact('form', 'champsAutresAvantRecrutement', 'tblDossier'));
+            if ($fieldsetRules['fieldset-autres']) {
+                echo $this->partial('dossier/intervenant-dossier/partial/formAutres', compact('form', 'intervenant', 'intervenantDossier', 'champsAutres', 'tblDossier'));
             }
 
             ?>
         </div>
-    </div>
-    <div class="card-footer border-0 d-flex justify-content-end">
 
         <div class="row">
             <div class="col-md-12">
@@ -203,7 +214,7 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger()->addMessagesFrom
 
                 ?>
                 <?php if ($canValider): ?>
-                    <a class="valider-dossier btn btn-success pop-ajax me-2"
+                    <a class="valider-dossier btn btn-success pop-ajax"
                        href="<?= $this->url('intervenant/dossier/valider', [], [], true) ?>"
                        title="Valider les données personnelles"
                        data-content="Confirmez-vous cette validation ?"
@@ -230,265 +241,125 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger()->addMessagesFrom
                         <i class="fas fa-thumbs-down"></i> Je dévalide les données
                     </a>
                 <?php endif ?>
+
+                <!-- actions de suppression du dossier -->
+                <?php if ($canSupprimer): ?>
+                    <a class="supprimer-dossier btn btn-danger pop-ajax"
+                       href="<?= $this->url('intervenant/dossier/supprimer', [], [], true) ?>"
+                       title="Suppression des données personnelles"
+                       data-content="<p class='lead text-danger'><strong>Attention!</strong> Confirmez-vous la suppression de toutes les données personnelles ?</p>"
+                       data-confirm="true"
+                       data-confirm-button="Oui"
+                       data-cancel-button="Non"
+                       data-submit-event="supprimer-donnees"
+                    >
+                        <i class="fas fa-thumbs-down"></i> Je supprime les données
+                    </a>
+                <?php endif ?>
             </div>
         </div>
-    </div>
-</div>
 
 
-<!--DONNEES PERSONNELLES APRES RECRUTEMENT-->
-<?php if ($tblDossier->getValidation() && $tblDossier->getApresRecrutementAttendue() > 0 && $viewDonneesComplementaires): ?>
-    <div class="card">
-        <?php if ($tblDossier->getValidationComplementaire()): ?>
-            <div class="card-header text-light bg-success">
-                <h3>Données personnelles complémentaires</h3>
-            </div>
-        <?php else: ?>
-            <div class="card-header text-light bg-primary">
-                <h3>Données personnelles complémentaires</h3>
-            </div>
-        <?php endif; ?>
-        <div class="card-body">
-            <p class="text-right"><span class="text-danger">*</span> champs obligatoires pour compléter vos données
-                personnelles complémentaires
-            </p>
-            <?php if (!empty($tblDossier)): ?>
-                <div class="messenger alert border">
-                    <?php if ($tblDossier->isCompletApresRecrutement() && $tblDossier->getValidationComplementaire()): ?>
-                        Vos données personnelles complémentaires sont maintenant <span style="font-size:1em;"
-                                                                                       class="badge bg-success">Complètes</span> et
-                        <span
-                                style="font-size:1em;" class="badge bg-success">Validées</span>
-                    <?php elseif ($tblDossier->isCompletApresRecrutement() && !$tblDossier->getValidationComplementaire()): ?>
-                        Vos données personnelles complémentaires sont maintenant <span style="font-size:1em;"
-                                                                                       class="badge bg-success">complètes</span> et en attente de validation par nos services
-                    <?php else: ?>
-                        Vos données personnelles complémentaires sont incomplètes, merci de renseigner les informations obligatoires demandées dans les blocs
-                        <span style="font-size:1em;" class="badge bg-warning text-dark">A compléter</span>
-                    <?php endif; ?>
-                </div>
-            <?php else: ?>
-                <div class="messenger alert alert-warning">
-                    Veuillez vérifier / compléter vos données personnelles complémentaires pré-renseignées et
-                    enregistrer
-                    celles-ci pour
-                    initialiser votre dossier.
-                </div>
-            <?php endif; ?>
-
-
-            <div class="row  display-flex">
-                <!--Identité-->
-                <?php
-
-                if ($fieldsetRules['fieldset-identite-complementaire'] == 2) {
-                    if ($editIdentite && $canEditComplementaire) {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteComplementaire', compact('form', 'tblDossier'));
-                    } else {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formIdentiteComplementaireView', compact('form', 'tblDossier'));
-                    }
-                }
-                if ($fieldsetRules['fieldset-adresse'] == 2) {
-                    if ($editAdresse && $canEditComplementaire) {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formAdresse', compact('form', 'tblDossier'));
-                    } else {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formAdresseView', compact('form', 'tblDossier'));
-                    }
-                }
-                if ($fieldsetRules['fieldset-contact'] == 2) {
-                    if ($editContact && $canEditComplementaire) {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formContact', compact('form', 'tblDossier'));
-                    } else {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formContactView', compact('form', 'tblDossier'));
-                    }
-                }
-                if ($fieldsetRules['fieldset-iban'] == 2) {
-                    if ($editIban && $canEditComplementaire) {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formBancaire', compact('form', 'tblDossier'));
-                    } else {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formBancaireView', compact('form', 'tblDossier'));
-                    }
-                }
-                if ($fieldsetRules['fieldset-insee'] == 2) {
-                    if ($editInsee && $canEditComplementaire) {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formInsee', compact('form', 'tblDossier'));
-                    } else {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formInseeView', compact('form', 'tblDossier'));
-                    }
-                }
-                /*Fiedlset Employeur*/
-                if ($fieldsetRules['fieldset-employeur'] == 2) {
-                    if ($editEmployeur && $canEditComplementaire) {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formEmployeur', compact('form', 'tblDossier'));
-                    } else {
-                        echo $this->partial('dossier/intervenant-dossier/partial/formEmployeurView', compact('form', 'tblDossier'));
-                    }
-                }
-                if ($fieldsetRules['fieldset-autres-apres-recrutement'] == 2) {
-                    echo $this->partial('dossier/intervenant-dossier/partial/formAutresComplementaires', compact('form', 'champsAutresApresRecrutement', 'tblDossier'));
-                }
-
-
-                ?>
-
-
-            </div>
-
-        </div>
-        <div class="card-footer d-flex justify-content-end">
-
-            <!--Etape 2-->
-            <!--bouton de validation des données personnelles complémentaires-->
-            <div class="row">
-                <div class="col-md-12">
-                    <?php
-                    echo $this->formHidden($this->form->get('security'));
-                    if ($canEditComplementaire) {
-                        echo $this->formSubmit($form->get('submit-button'));
-                    }
-
-                    ?>
-                    <?php if ($canValiderComplementaire): ?>
-                        <a class="valider-dossier btn btn-success pop-ajax"
-                           href="<?= $this->url('intervenant/dossier/valider-complementaire', [], [], true) ?>"
-                           title="Valider les données personnelles"
-                           data-content="Confirmez-vous cette validation ?"
-                           data-confirm="true"
-                           data-confirm-button="Je confirme"
-                           data-cancel-button="Non"
-                           data-submit-event="valide-donnees"
-                        >
-                            <i class="fas fa-thumbs-up"></i> Je valide les données complémentaires
-                        </a>
-                    <?php endif ?>
-                    <!-- actions de dévalidation du dossier -->
-                    <?php if ($canDevaliderComplementaire): ?>
-                        <a class="devalider-dossier btn btn-danger pop-ajax"
-                           href="<?= $this->url('intervenant/dossier/devalider-complementaire', [], [], true) ?>"
-                           title="Dévalider les données personnelles"
-                           data-content="<p class='lead text-danger'><strong>Attention!</strong> Confirmez-vous cette dévalidation ?</p>"
-                           data-confirm="true"
-                           data-confirm-button="Oui"
-                           data-submit-reload="true"
-                           data-cancel-button="Non"
-                           data-submit-event="devalide-donnees"
-                        >
-                            <i class="fas fa-thumbs-down"></i> Je dévalide les données complémentaires
-                        </a>
-                    <?php endif ?>
-
-                </div>
-            </div>
-        </div>
+        <?php
+        echo $this->form()->closeTag();
+        echo "<br/>";
+        echo $this->feuilleDeRoute($intervenant)->renderNav($nextEtape);
+        ?>
+        <?php if ($intervenantDossierValidation): ?>
     </div>
 <?php endif; ?>
 
 
+    <script type="text/javascript">
 
 
-<?php
-echo $this->form()->closeTag();
-echo "<br/>";
-echo $this->vue('workflow/nav', ['intervenant' => $tblDossier->getIntervenant()->getId(),
-                                 'etape'       => $wfEtape]);
-?>
+        $(function () {
+            var dataModificated = 0;
+            var messageDataModificated = "Vous souhaitez changer de statut, mais vos données personnelles ont été modifié, si vous n'enregistrez pas au préalable, elles seront perdues. Souhaitez vous continuer ?"
+
+            manageDepartementNaissance();
+            manageSituationMatrimoniale();
 
 
-<script type="text/javascript">
+            function manageDepartementNaissance()
+            {
+                var selectPays = $("select[name='DossierIdentiteComplementaire[paysNaissance]']");
+                var selectDept = $("select[name='DossierIdentiteComplementaire[departementNaissance]']");
 
 
-    $(function () {
-        var dataModificated = 0;
-        var messageDataModificated = "Vous souhaitez changer de statut, mais vos données personnelles ont été modifié, si vous n'enregistrez pas au préalable, elles seront perdues. Souhaitez vous continuer ?"
+                var emptyDept = $("option[value='']", selectDept);
 
-        manageDepartementNaissance();
-        manageSituationMatrimoniale();
+                selectPays.change(function () {
+                    var pays = $("option:selected", selectPays).html();
+                    var paysToLower = pays.toLowerCase();
+                    if (paysToLower == 'france') {
+                        selectDept.removeAttr('disabled')
+                        selectDept.siblings('button').removeClass('disabled')
+                        emptyDept.removeAttr('selected')
 
+                    } else {
+                        selectDept.prop('disabled', 'disabled')
+                        selectDept.siblings('button').addClass('disabled')
+                        emptyDept.html("(Sélectionnez un département)").prop("selected", "selected");
+                    }
+                });
 
-        function manageDepartementNaissance()
-        {
-            var selectPays = $("select[name='DossierIdentiteComplementaire[paysNaissance]']");
-            var selectDept = $("select[name='DossierIdentiteComplementaire[departementNaissance]']");
-
-
-            var emptyDept = $("option[value='']", selectDept);
-
-            selectPays.change(function () {
-                var pays = $("option:selected", selectPays).html();
-                var paysToLower = pays.toLowerCase();
-                if (paysToLower == 'france') {
-                    selectDept.removeAttr('disabled')
-                    selectDept.siblings('button').removeClass('disabled')
-                    emptyDept.removeAttr('selected')
-
-                } else {
-                    selectDept.prop('disabled', 'disabled')
-                    selectDept.siblings('button').addClass('disabled')
-                    emptyDept.html("(Sélectionnez un département)").prop("selected", "selected");
-                }
-            });
-
-            selectPays.change();
-        }
-
-        function manageSituationMatrimoniale()
-        {
-            var selectSituationMatrimoniale = $("select[name='DossierIdentiteComplementaire[situationMatrimoniale]']");
-            var dateSituationMatrimoniale = $("input[name='DossierIdentiteComplementaire[dateSituationMatrimoniale]']").parent('div').parent('div');
-
-            var situation = $("option:selected", selectSituationMatrimoniale).html();
-
-            if (situation == 'Célibataire' || situation == '- NON RENSEIGNÉ') {
-                dateSituationMatrimoniale.hide();
+                selectPays.change();
             }
 
-            selectSituationMatrimoniale.change(function () {
-                var situation = $("option:selected", selectSituationMatrimoniale).html();
-                console.log(situation);
-                if (situation == 'Célibataire' || situation == '- NON RENSEIGNÉ -') {
-                    dateSituationMatrimoniale.hide();
-                } else {
-                    dateSituationMatrimoniale.show();
+            function manageSituationMatrimoniale()
+            {
+                var selectSituationMatrimoniale = $("select[name='DossierIdentite[situationMatrimoniale]']");
+                var dateSituationMatrimoniale = $("input[name='DossierIdentite[dateSituationMatrimoniale]']").parent('div').parent('div');
+
+                var celibataireId = String(selectSituationMatrimoniale.data('celibataire-id') ?? '');
+
+                // La date est sans objet si la situation n'est pas renseignée ou si célibataire (cf. IntervenantDossierHydrator)
+                function toggleDateSituationMatrimoniale() {
+                    var situation = String(selectSituationMatrimoniale.val() ?? '');
+                    dateSituationMatrimoniale.toggle(situation !== '' && situation !== celibataireId);
                 }
-            });
-        }
+
+                toggleDateSituationMatrimoniale();
+                selectSituationMatrimoniale.change(toggleDateSituationMatrimoniale);
+            }
 
 
-        $("select[name='DossierStatut[statut]']").change(function () {
-            if (dataModificated) {
-                if (!confirm(messageDataModificated)) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
+            $("select[name='DossierStatut[statut]']").change(function () {
+                if (dataModificated) {
+                    if (!confirm(messageDataModificated)) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                    } else {
+                        var action = $("form[id='dossier']").attr('action');
+                        $("form[id='dossier']").attr('action', action + '/change-statut-dossier');
+                        $("form[id='dossier']").submit();
+                    }
                 } else {
                     var action = $("form[id='dossier']").attr('action');
                     $("form[id='dossier']").attr('action', action + '/change-statut-dossier');
                     $("form[id='dossier']").submit();
                 }
-            } else {
-                var action = $("form[id='dossier']").attr('action');
-                $("form[id='dossier']").attr('action', action + '/change-statut-dossier');
-                $("form[id='dossier']").submit();
-            }
-        });
+            });
 
 
-        $(".dossierElement").change(function () {
-            dataModificated = 1;
+            $(".dossierElement").change(function () {
+                dataModificated = 1;
+            })
+
+            $("body").on("devalide-donnees", function (event, data) {
+                window.location = window.location.href;
+            });
+            $("body").on("valide-donnees", function (event, data) {
+                window.location = window.location.href;
+            });
+            $("body").on("supprimer-donnees", function (event, data) {
+                var url = window.location.href;
+                var urlRedirect = url.replace('dossier', 'voir')
+                window.location = urlRedirect;
+            });
+
+
         })
-
-        $("body").on("devalide-donnees", function (event, data) {
-            window.location = window.location.href;
-        });
-        $("body").on("valide-donnees", function (event, data) {
-            window.location = window.location.href;
-        });
-        $("body").on("supprimer-donnees", function (event, data) {
-            var url = window.location.href;
-            var urlRedirect = url.replace('dossier', 'voir')
-            window.location = urlRedirect;
-        });
-
-
-    })
-    ;
-</script>
+        ;
+    </script>

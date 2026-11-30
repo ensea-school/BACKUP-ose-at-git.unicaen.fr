@@ -246,50 +246,6 @@ class ServiceReferentielController extends AbstractController
 
 
 
-    public function initialisationAction ()
-    {
-        $intervenant = $this->getEvent()->getParam('intervenant');
-        $this->getProcessusPlafond()->beginTransaction();
-        $this->getServiceServiceReferentiel()->setPrevusFromPrevus($intervenant);
-        $this->getProcessusPlafond()->endTransaction($intervenant, $this->getServiceTypeVolumeHoraire()->getPrevu());
-        $this->updateTableauxBord($intervenant);
-        $errors = [];
-
-        $vm = new ViewModel();
-        $vm->setTemplate('referentiel/initialisation');
-        $vm->setVariables(compact('errors'));
-        return $vm;
-    }
-
-
-
-    public function constatationAction ()
-    {
-        $this->initFilters();
-        $services = $this->params()->fromQuery('services');
-        if ($services) {
-            $typeVolumeHoraire = $this->getServiceTypeVolumeHoraire()->getRealise();
-
-            $services = explode(',', $services);
-            foreach ($services as $sid) {
-                $service = $this->getServiceServiceReferentiel()->get($sid);
-                $service->setTypeVolumeHoraire($typeVolumeHoraire);
-                if ($this->isAllowed($service, Privileges::REFERENTIEL_REALISE_EDITION)) {
-                    $this->getProcessusPlafond()->beginTransaction();
-                    $this->getServiceServiceReferentiel()->setRealisesFromPrevus($service);
-                    $this->updateTableauxBord($service->getIntervenant(), $typeVolumeHoraire);
-                    $this->getProcessusPlafond()->endTransaction($service, $typeVolumeHoraire);
-                }
-            }
-        }
-
-        $vm = new ViewModel();
-        $vm->setTemplate('enseignement/constatation');
-
-        return $vm;
-    }
-
-
     public function transfertDonneesAction()
     {
         $this->initFilters();
@@ -302,6 +258,9 @@ class ServiceReferentielController extends AbstractController
         );
         if (!$intervenant) {
             return new JsonModel(['rows' => [], 'message' => 'Intervenant introuvable.']);
+        }
+        if (!$this->canTransferer($intervenant, $mode)) {
+            return new JsonModel(['rows' => [], 'message' => 'Vous n’êtes pas autorisé à effectuer ce transfert pour cet intervenant.']);
         }
 
         $rows = [];
@@ -353,6 +312,23 @@ class ServiceReferentielController extends AbstractController
     }
 
 
+    /**
+     * L'intervenant est transmis en paramètre de requête (et non dans la route) :
+     * l'assertion de contrôleur ne le voit pas, on contrôle donc ici le droit d'édition
+     * correspondant au mode (bon intervenant, statut autorisant le prévu / réalisé, privilège).
+     */
+    private function canTransferer(Intervenant $intervenant, string $mode): bool
+    {
+        $privilege = match ($mode) {
+            'prevu-to-prevu'   => Privileges::REFERENTIEL_PREVU_EDITION,
+            'prevu-to-realise' => Privileges::REFERENTIEL_REALISE_EDITION,
+            default            => null,
+        };
+
+        return $privilege !== null && $this->isAllowed($intervenant, $privilege);
+    }
+
+
     private function getTransfertPrevuReferentielData(Intervenant $intervenant, bool $matchTargetComments = false): array
     {
         $data = $this->getServiceServiceReferentiel()->getPrevusFromPrevusData($intervenant, true, $matchTargetComments);
@@ -388,6 +364,9 @@ class ServiceReferentielController extends AbstractController
         if (!in_array($mode, ['prevu-to-prevu', 'prevu-to-realise'], true)) {
             return new JsonModel(['success' => false, 'message' => 'Type de transfert inconnu.']);
         }
+        if (!$this->canTransferer($intervenant, $mode)) {
+            return new JsonModel(['success' => false, 'message' => 'Vous n’êtes pas autorisé à effectuer ce transfert pour cet intervenant.']);
+        }
 
         $type = $mode === 'prevu-to-prevu'
             ? $this->getServiceTypeVolumeHoraire()->getPrevu()
@@ -400,9 +379,6 @@ class ServiceReferentielController extends AbstractController
             }
             $ids = array_values(array_intersect($ids, $eligible));
         } else {
-            if (!$this->isAllowed($intervenant, Privileges::REFERENTIEL_REALISE_EDITION)) {
-                return new JsonModel(['success' => false, 'message' => 'Vous n’êtes pas autorisé à modifier le référentiel réalisé.']);
-            }
             $this->initFilters();
             foreach ($ids as $id) {
                 $service = $this->getServiceServiceReferentiel()->get($id);

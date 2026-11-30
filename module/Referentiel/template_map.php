@@ -4,7 +4,6 @@
  * Commande : ose-code  module='Referentiel'
  */
 return [
-    'referentiel/initialisation'                 => __DIR__ . '/view/referentiel/initialisation.phtml',
     'referentiel/rafraichir-ligne'               => __DIR__ . '/view/referentiel/rafraichir-ligne.phtml',
     'referentiel/suppression'                    => __DIR__ . '/view/referentiel/suppression.phtml',
     'referentiel/saisie'                         => __DIR__ . '/view/referentiel/saisie.phtml',

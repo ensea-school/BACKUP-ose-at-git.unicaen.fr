@@ -6,7 +6,10 @@ use Administration\Service\ParametresServiceAwareTrait;
 use Application\Processus\AbstractProcessus;
 use Application\Service\Traits\ContextServiceAwareTrait;
 use Application\Service\Traits\PeriodeServiceAwareTrait;
+use Doctrine\ORM\Query\Expr;
+use Doctrine\ORM\QueryBuilder;
 use Enseignement\Entity\Db\Service;
+use Enseignement\Entity\Db\VolumeHoraire;
 use Enseignement\Service\ServiceServiceAwareTrait;
 use Enseignement\Service\VolumeHoraireServiceAwareTrait;
 use Intervenant\Entity\Db\Intervenant;
@@ -21,6 +24,7 @@ use Paiement\Service\MotifNonPaiementService;
 use Service\Entity\Db\TypeVolumeHoraire;
 use Service\Entity\Recherche;
 use Service\Service\EtatVolumeHoraireService;
+use Service\Service\EtatVolumeHoraireServiceAwareTrait;
 use Service\Service\TypeVolumeHoraireServiceAwareTrait;
 
 
@@ -42,6 +46,7 @@ class EnseignementProcessus extends AbstractProcessus
     use ParametresServiceAwareTrait;
     use TypeVolumeHoraireServiceAwareTrait;
     use ServiceServiceAwareTrait;
+    use EtatVolumeHoraireServiceAwareTrait;
 
 
     /**
@@ -86,7 +91,6 @@ class EnseignementProcessus extends AbstractProcessus
         //@formatter:on
 
         $aServ  = $service->getAlias();
-        $aVh    = $volumeHoraireService->getAlias();
         $aInt   = $intervenantService->getAlias();
         $aEtp   = $etapeService->getAlias();
 
@@ -95,9 +99,10 @@ class EnseignementProcessus extends AbstractProcessus
             ->addSelect('partial etpServ.{id, code, libelle, niveau, histoDestruction, sourceCode}');
 
         // Filtres d'historique (comme la vue)
+        // Les VH historisés ne sont pas filtrés ici : VolumeHoraireListe les ignore déjà,
+        // et un filtre dans le WHERE tronquerait la collection hydratée par le fetch-join.
         $qb->andWhere("$aServ.histoDestruction IS NULL");
         $qb->andWhere("$aInt.histoDestruction IS NULL");
-        $qb->andWhere("($aVh.id IS NULL OR $aVh.histoDestruction IS NULL)");
 
         $service->finderByContext($qb);
         $service->finderByFilterObject(
@@ -105,19 +110,28 @@ class EnseignementProcessus extends AbstractProcessus
             new \Laminas\Hydrator\ClassMethodsHydrator(false),
             $qb,
             null,
-            ['typeVolumeHoraire', 'etatVolumeHoraire', 'etape']   // 'etape' géré à la main ci-dessous
+            ['typeVolumeHoraire', 'etatVolumeHoraire', 'etape']   // gérés à la main ci-dessous
         );
 
-        // Type de volume horaire (prévu / réalisé)
+        // Type de VH (prévu / réalisé) et état (un VH validé compte aussi comme saisi).
+        // Filtrage via EXISTS pour sélectionner les services sans restreindre leurs volumes horaires :
         if ($tvh = $recherche->getTypeVolumeHoraire()) {
-            $qb->andWhere("$aVh.typeVolumeHoraire = :tvh")
-                ->setParameter('tvh', $tvh);
-        }
+            $evh = $recherche->getEtatVolumeHoraire();
 
-        // État : un VH validé compte aussi comme saisi
-        if ($evh = $recherche->getEtatVolumeHoraire()) {
-            $qb->andWhere('etatvh.ordre >= :ordreEtat')
-                ->setParameter('ordreEtat', $evh->getOrdre());
+            $criteres = [$this->existsVolumeHoraire($qb, $aServ, 'fVh', 'tvh', $evh ? 'ordreEtat' : null)];
+            $qb->setParameter('tvh', $tvh);
+            if ($evh) {
+                $qb->setParameter('ordreEtat', $evh->getOrdre());
+            }
+
+            if ($tvh->isRealise()) {
+                // En réalisé, les services ayant du prévu validé restent listés (cf. EnseignementsViewHelper::renderLigne)
+                $criteres[] = $this->existsVolumeHoraire($qb, $aServ, 'fVhPrevu', 'tvhPrevu', 'ordreValide');
+                $qb->setParameter('tvhPrevu', $this->getServiceTypeVolumeHoraire()->getPrevu());
+                $qb->setParameter('ordreValide', $this->getServiceEtatVolumeHoraire()->getValide()->getOrdre());
+            }
+
+            $qb->andWhere($qb->expr()->orX(...$criteres));
         }
 
         // Étape : service.etape prioritaire, sinon étape de l'élément
@@ -142,6 +156,29 @@ class EnseignementProcessus extends AbstractProcessus
         }
 
         return $service->getList($qb);
+    }
+
+
+
+    /**
+     * Condition EXISTS : le service possède au moins un VH non historisé du type donné
+     * (et, si précisé, dont l'état a un ordre supérieur ou égal au paramètre).
+     **/
+    private function existsVolumeHoraire(QueryBuilder $qb, string $serviceAlias, string $alias, string $tvhParam, ?string $ordreEtatParam): Expr\Func
+    {
+        $sub = $this->getServiceService()->getEntityManager()->createQueryBuilder()
+            ->select("$alias.id")
+            ->from(VolumeHoraire::class, $alias)
+            ->andWhere("$alias.service = $serviceAlias")           // corrélation avec le service de la requête principale
+            ->andWhere("$alias.histoDestruction IS NULL")
+            ->andWhere("$alias.typeVolumeHoraire = :$tvhParam");
+
+        if ($ordreEtatParam) {
+            $sub->join("$alias.etatVolumeHoraire", "{$alias}Etat")
+                ->andWhere("{$alias}Etat.ordre >= :$ordreEtatParam");
+        }
+
+        return $qb->expr()->exists($sub->getDQL());
     }
 
 

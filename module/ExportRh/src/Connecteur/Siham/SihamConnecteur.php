@@ -9,6 +9,7 @@ use ExportRh\Entity\IntervenantRh;
 use ExportRh\Form\Fieldset\SihamFieldset;
 use ExportRh\Service\ExportRhServiceAwareTrait;
 use Intervenant\Entity\Db\Intervenant;
+use Intervenant\Entity\Db\SituationMatrimoniale;
 use Intervenant\Service\SituationMatrimonialeServiceAwareTrait;
 use Mission\Entity\Db\Mission;
 use Paiement\Entity\Db\TauxRemu;
@@ -285,7 +286,7 @@ class SihamConnecteur implements ConnecteurRhInterface
             $situationFamiliale = [];
             if ($dossierIntervenant->getSituationMatrimoniale()) {
                 $dateEffetSituationFamilliale = (!empty($dossierIntervenant->getDateSituationMatrimoniale())) ? $dossierIntervenant->getDateSituationMatrimoniale()->format('Y-m-d') : $dateEffet;
-                $codeSituationFamilliale      = (!empty($dossierIntervenant->getSituationMatrimoniale())) ? $dossierIntervenant->getSituationMatrimoniale()->getCode() : 'CEL';
+                $codeSituationFamilliale      = (!empty($dossierIntervenant->getSituationMatrimoniale())) ? $dossierIntervenant->getSituationMatrimoniale()->getCode() : SituationMatrimoniale::CODE_CELIBATAIRE;
                 $situationFamiliale[]         =
                     ['dateEffetSituFam' => $dateEffetSituationFamilliale,
                      'situFam'          => $codeSituationFamilliale,

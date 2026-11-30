@@ -18,14 +18,16 @@ const { canEdit } = defineProps({
     canEdit: Boolean
 });
 
+const champsAutres = [1, 2, 3, 4, 5].map(numero => ({ numero, key: `autre${numero}` }));
+
 const fields = computed(() => [
     { key: 'sourceCode', label: 'Code' },
     { key: 'libelleCourt', label: 'Libellé court' },
     { key: 'libelleLong', label: 'Libellé long' },
-    { key: 'codesCorresp1', label: entetes.value[1] },
-    { key: 'codesCorresp2', label: entetes.value[2] },
-    { key: 'codesCorresp3', label: entetes.value[3] },
-    { key: 'codesCorresp4', label: entetes.value[4] },
+    // champs autres : seuls ceux dont le libellé est paramétré sont affichés
+    ...champsAutres.filter(champ => entetes.value[champ.numero]).map(champ => (
+        { key: champ.key, label: entetes.value[champ.numero] }
+    )),
     { key: 'actions', label: 'Src/Actions' }
 ]);
 
@@ -75,10 +77,9 @@ async function sauvegarderDiscipline(discipline) {
     data.append('source-code', discipline.sourceCode ?? '');
     data.append('libelle-court', discipline.libelleCourt ?? '');
     data.append('libelle-long', discipline.libelleLong ?? '');
-    data.append('codes-corresp-1', discipline.codesCorresp1 ?? '');
-    data.append('codes-corresp-2', discipline.codesCorresp2 ?? '');
-    data.append('codes-corresp-3', discipline.codesCorresp3 ?? '');
-    data.append('codes-corresp-4', discipline.codesCorresp4 ?? '');
+    champsAutres.forEach(champ => {
+        data.append(`autre-${champ.numero}`, discipline[champ.key] ?? '');
+    });
 
     try {
         const response = await unicaenVue.axios.post(
@@ -132,10 +133,11 @@ function ouvrirModalAjout() {
         sourceCode: '',
         libelleCourt: '',
         libelleLong: '',
-        codesCorresp1: '',
-        codesCorresp2: '',
-        codesCorresp3: '',
-        codesCorresp4: ''
+        autre1: '',
+        autre2: '',
+        autre3: '',
+        autre4: '',
+        autre5: ''
     };
 
     showModal.value = true;
@@ -146,7 +148,7 @@ function fermerModal() {
     disciplineEnModal.value = null;
 }
 
-function truncCodesCorresp(value) {
+function truncAutre(value) {
     if (!value) return '';
 
     const texte = value.replaceAll(',', ', ');
@@ -257,16 +259,12 @@ onMounted(async()=> {
         </template>
 
         <template
-            v-for="champ in [
-                'codesCorresp1',
-                'codesCorresp2',
-                'codesCorresp3'
-            ]"
-            #[`cell(${champ})`]="data"
+            v-for="champ in champsAutres"
+            #[`cell(${champ.key})`]="data"
         >
             <b-form-textarea
                 v-if="disciplineEnEdition?.id === data.item.id"
-                v-model="disciplineEnEdition[champ]"
+                v-model="disciplineEnEdition[champ.key]"
                 size="sm"
                 rows="1"
                 max-rows="10"
@@ -277,24 +275,7 @@ onMounted(async()=> {
                 v-else
                 :title="data.value"
             >
-                {{ truncCodesCorresp(data.value) }}
-            </span>
-        </template>
-
-        <template #cell(codesCorresp4)="data">
-            <b-form-textarea
-                v-if="disciplineEnEdition?.id === data.item.id"
-                v-model="disciplineEnEdition.codesCorresp4"
-                rows="1"
-                max-rows="10"
-                no-resize
-            />
-
-            <span
-                v-else
-                :title="data.value"
-            >
-                {{ truncCodesCorresp(data.value) }}
+                {{ truncAutre(data.value) }}
             </span>
         </template>
 
@@ -394,6 +375,7 @@ onMounted(async()=> {
     <DisciplineForm
         :show="showModal"
         :discipline="disciplineEnModal"
+        :libelles-autres="entetes"
         @close="fermerModal"
         @save="enregistrerAjout"
     />

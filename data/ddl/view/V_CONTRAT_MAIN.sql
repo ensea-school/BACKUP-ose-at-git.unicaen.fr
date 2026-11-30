@@ -64,7 +64,7 @@ SELECT
   -- Données concernant l'intervenant
   si.libelle                                                                            "statut",
   CASE
-    WHEN LOWER(si.codes_corresp_2) = 'oui' THEN
+    WHEN LOWER(si.autre_2) = 'oui' THEN
       'd''agent temporaire vacataire'
     ELSE
       'de chargé' || CASE WHEN civ.sexe = 'F' THEN 'e' ELSE '' END || ' d''enseignement vacataire'

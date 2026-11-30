@@ -2,6 +2,8 @@
 
 namespace Intervenant\Entity\Db;
 
+use Administration\Interfaces\ChampsAutresInterface;
+use Administration\Traits\ChampsAutresTrait;
 use Agrement\Entity\Db\Agrement;
 use Agrement\Entity\Db\TypeAgrement;
 use Application\Entity\Db\Traits\AnneeAwareTrait;
@@ -44,7 +46,7 @@ use Workflow\Entity\Db\Validation;
  * Intervenant
  *
  */
-class Intervenant implements HistoriqueAwareInterface, ResourceInterface, ImportAwareInterface, EntityManagerAwareInterface, AdresseInterface, PlafondDataInterface
+class Intervenant implements HistoriqueAwareInterface, ResourceInterface, ImportAwareInterface, EntityManagerAwareInterface, AdresseInterface, PlafondDataInterface, ChampsAutresInterface
 {
     use AnneeAwareTrait;
     use StructureAwareTrait;
@@ -57,6 +59,7 @@ class Intervenant implements HistoriqueAwareInterface, ResourceInterface, Import
     use ImportAwareTrait;
     use HistoriqueAwareTrait;
     use EntityManagerAwareTrait;
+    use ChampsAutresTrait;
 
     /**
      * @var int|null
@@ -167,31 +170,6 @@ class Intervenant implements HistoriqueAwareInterface, ResourceInterface, Import
      * @var bool
      */
     protected $ribHorsSepa = false;
-
-    /**
-     * @var string|null
-     */
-    protected $autre1;
-
-    /**
-     * @var string|null
-     */
-    protected $autre2;
-
-    /**
-     * @var string|null
-     */
-    protected $autre3;
-
-    /**
-     * @var string|null
-     */
-    protected $autre4;
-
-    /**
-     * @var string|null
-     */
-    protected $autre5;
 
     /**
      * @var float|null
@@ -958,126 +936,6 @@ class Intervenant implements HistoriqueAwareInterface, ResourceInterface, Import
     public function setRibHorsSepa(bool $ribHorsSepa): Intervenant
     {
         $this->ribHorsSepa = $ribHorsSepa;
-
-        return $this;
-    }
-
-
-
-    /**
-     * @return string|null
-     */
-    public function getAutre1(): ?string
-    {
-        return $this->autre1;
-    }
-
-
-
-    /**
-     * @param string|null $autre1
-     *
-     * @return Intervenant
-     */
-    public function setAutre1(?string $autre1): Intervenant
-    {
-        $this->autre1 = $autre1;
-
-        return $this;
-    }
-
-
-
-    /**
-     * @return string|null
-     */
-    public function getAutre2(): ?string
-    {
-        return $this->autre2;
-    }
-
-
-
-    /**
-     * @param string|null $autre2
-     *
-     * @return Intervenant
-     */
-    public function setAutre2(?string $autre2): Intervenant
-    {
-        $this->autre2 = $autre2;
-
-        return $this;
-    }
-
-
-
-    /**
-     * @return string|null
-     */
-    public function getAutre3(): ?string
-    {
-        return $this->autre3;
-    }
-
-
-
-    /**
-     * @param string|null $autre3
-     *
-     * @return Intervenant
-     */
-    public function setAutre3(?string $autre3): Intervenant
-    {
-        $this->autre3 = $autre3;
-
-        return $this;
-    }
-
-
-
-    /**
-     * @return string|null
-     */
-    public function getAutre4(): ?string
-    {
-        return $this->autre4;
-    }
-
-
-
-    /**
-     * @param string|null $autre4
-     *
-     * @return Intervenant
-     */
-    public function setAutre4(?string $autre4): Intervenant
-    {
-        $this->autre4 = $autre4;
-
-        return $this;
-    }
-
-
-
-    /**
-     * @return string|null
-     */
-    public function getAutre5(): ?string
-    {
-        return $this->autre5;
-    }
-
-
-
-    /**
-     * @param string|null $autre5
-     *
-     * @return Intervenant
-     */
-    public function setAutre5(?string $autre5): Intervenant
-    {
-        $this->autre5 = $autre5;
 
         return $this;
     }

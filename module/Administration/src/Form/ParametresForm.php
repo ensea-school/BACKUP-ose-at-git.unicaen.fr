@@ -94,66 +94,82 @@ class ParametresForm extends AbstractForm
                    ]);
 
         $this->add([
-                       'name'    => 'discipline_codes_corresp_1_libelle',
+                       'name'    => 'discipline_autre_1_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 1 des correspondances',
+                           'label' => 'Libellé du champ autre 1',
                        ],
                    ]);
 
         $this->add([
-                       'name'    => 'discipline_codes_corresp_2_libelle',
+                       'name'    => 'discipline_autre_2_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 2 des correspondances',
+                           'label' => 'Libellé du champ autre 2',
                        ],
                    ]);
 
         $this->add([
-                       'name'    => 'discipline_codes_corresp_3_libelle',
+                       'name'    => 'discipline_autre_3_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 3 des correspondances',
+                           'label' => 'Libellé du champ autre 3',
                        ],
                    ]);
 
         $this->add([
-                       'name'    => 'discipline_codes_corresp_4_libelle',
+                       'name'    => 'discipline_autre_4_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 4 des correspondances',
+                           'label' => 'Libellé du champ autre 4',
                        ],
                    ]);
 
         $this->add([
-                       'name'    => 'statut_intervenant_codes_corresp_1_libelle',
+                       'name'    => 'discipline_autre_5_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 1 des correspondances',
+                           'label' => 'Libellé du champ autre 5',
                        ],
                    ]);
 
         $this->add([
-                       'name'    => 'statut_intervenant_codes_corresp_2_libelle',
+                       'name'    => 'statut_intervenant_autre_1_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 2 des correspondances',
+                           'label' => 'Libellé du champ autre 1',
                        ],
                    ]);
 
         $this->add([
-                       'name'    => 'statut_intervenant_codes_corresp_3_libelle',
+                       'name'    => 'statut_intervenant_autre_2_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 3 des correspondances',
+                           'label' => 'Libellé du champ autre 2',
                        ],
                    ]);
 
         $this->add([
-                       'name'    => 'statut_intervenant_codes_corresp_4_libelle',
+                       'name'    => 'statut_intervenant_autre_3_libelle',
                        'type'    => 'Text',
                        'options' => [
-                           'label' => 'Libellé 4 des correspondances',
+                           'label' => 'Libellé du champ autre 3',
+                       ],
+                   ]);
+
+        $this->add([
+                       'name'    => 'statut_intervenant_autre_4_libelle',
+                       'type'    => 'Text',
+                       'options' => [
+                           'label' => 'Libellé du champ autre 4',
+                       ],
+                   ]);
+
+        $this->add([
+                       'name'    => 'statut_intervenant_autre_5_libelle',
+                       'type'    => 'Text',
+                       'options' => [
+                           'label' => 'Libellé du champ autre 5',
                        ],
                    ]);
 

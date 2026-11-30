@@ -150,40 +150,48 @@ return [
 
 
     /* Disciplines */
-    Parametre::DISCIPLINE_CODES_CORRESP_1_LIBELLE         => [
+    Parametre::DISCIPLINE_AUTRE_1_LIBELLE         => [
         "VALEUR"      => "Section(s) CNU Apogée",
         "DESCRIPTION" => "Libellé de la liste 1 des correspondances de codes des disciplines",
     ],
-    Parametre::DISCIPLINE_CODES_CORRESP_2_LIBELLE         => [
+    Parametre::DISCIPLINE_AUTRE_2_LIBELLE         => [
         "VALEUR"      => "Section(s) CNU Harpège",
         "DESCRIPTION" => "Libellé de la liste 2 des correspondances de codes des disciplines",
     ],
-    Parametre::DISCIPLINE_CODES_CORRESP_3_LIBELLE         => [
+    Parametre::DISCIPLINE_AUTRE_3_LIBELLE         => [
         "VALEUR"      => "Spécialité Harpège",
         "DESCRIPTION" => "Libellé de la liste 3 des correspondances de codes des disciplines",
     ],
-    Parametre::DISCIPLINE_CODES_CORRESP_4_LIBELLE         => [
+    Parametre::DISCIPLINE_AUTRE_4_LIBELLE         => [
         "VALEUR"      => "Discipline du 2nd degré",
         "DESCRIPTION" => "Libellé de la liste 4 des correspondances de codes des disciplines",
+    ],
+    Parametre::DISCIPLINE_AUTRE_5_LIBELLE         => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 des disciplines",
     ],
 
 
     /* Statuts */
-    Parametre::STATUT_INTERVENANT_CODES_CORRESP_1_LIBELLE => [
+    Parametre::STATUT_INTERVENANT_AUTRE_1_LIBELLE => [
         "VALEUR"      => "Code Siham",
         "DESCRIPTION" => "Code équivalent au statut SIHAM",
     ],
-    Parametre::STATUT_INTERVENANT_CODES_CORRESP_2_LIBELLE => [
+    Parametre::STATUT_INTERVENANT_AUTRE_2_LIBELLE => [
         "VALEUR"      => "Est ATV (oui ou non)",
         "DESCRIPTION" => "Témoin précisant si le statut correspond à des intervenants ATV (saisir oui ou non)",
     ],
-    Parametre::STATUT_INTERVENANT_CODES_CORRESP_3_LIBELLE => [
+    Parametre::STATUT_INTERVENANT_AUTRE_3_LIBELLE => [
         "VALEUR"      => "Est VA (oui ou non)",
         "DESCRIPTION" => "Libellé de la liste 3 des correspondances de codes des statuts (en majuscules séparés par des virgules)",
     ],
-    Parametre::STATUT_INTERVENANT_CODES_CORRESP_4_LIBELLE => [
+    Parametre::STATUT_INTERVENANT_AUTRE_4_LIBELLE => [
         "VALEUR"      => null,
         "DESCRIPTION" => "Libellé de la liste 4 des correspondances de codes des statuts (en majuscules séparés par des virgules)",
+    ],
+    Parametre::STATUT_INTERVENANT_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 des statuts",
     ],
 
 

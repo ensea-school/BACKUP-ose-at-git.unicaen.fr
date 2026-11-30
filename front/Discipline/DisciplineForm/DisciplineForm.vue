@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 
 const props = defineProps({
     show: {
@@ -10,8 +10,20 @@ const props = defineProps({
     discipline: {
         type: Object,
         default: null
+    },
+
+    // libellés paramétrés des champs autres, indexés par numéro (1 à 5)
+    libellesAutres: {
+        type: [Object, Array],
+        default: () => ({})
     }
 });
+
+const champsAutres = computed(() =>
+    [1, 2, 3, 4, 5]
+        .filter(numero => props.libellesAutres?.[numero])
+        .map(numero => ({ key: `autre${numero}`, label: props.libellesAutres[numero] }))
+);
 
 const emit = defineEmits(['close', 'save']);
 
@@ -19,10 +31,11 @@ const formulaire = ref({
     sourceCode: '',
     libelleCourt: '',
     libelleLong: '',
-    codesCorresp1: '',
-    codesCorresp2: '',
-    codesCorresp3: '',
-    codesCorresp4: ''
+    autre1: '',
+    autre2: '',
+    autre3: '',
+    autre4: '',
+    autre5: ''
 });
 
 watch(
@@ -34,10 +47,11 @@ watch(
                 sourceCode: '',
                 libelleCourt: '',
                 libelleLong: '',
-                codesCorresp1: '',
-                codesCorresp2: '',
-                codesCorresp3: '',
-                codesCorresp4: ''
+                autre1: '',
+                autre2: '',
+                autre3: '',
+                autre4: '',
+                autre5: ''
             };
     },
     { immediate: true }
@@ -109,49 +123,17 @@ function enregistrer() {
                         >
                     </div>
 
-                    <div class="mb-2">
+                    <div
+                        v-for="champ in champsAutres"
+                        :key="champ.key"
+                        class="mb-2"
+                    >
                         <label class="form-label">
-                            Section(s) CNU Apogée
+                            {{ champ.label }}
                         </label>
 
                         <input
-                            v-model="formulaire.codesCorresp1"
-                            type="text"
-                            class="form-control"
-                        >
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label">
-                            Section(s) CNU Harpège
-                        </label>
-
-                        <input
-                            v-model="formulaire.codesCorresp2"
-                            type="text"
-                            class="form-control"
-                        >
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label">
-                            Spécialité Harpège
-                        </label>
-
-                        <input
-                            v-model="formulaire.codesCorresp3"
-                            type="text"
-                            class="form-control"
-                        >
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label">
-                            Discipline du 2nd degré
-                        </label>
-
-                        <input
-                            v-model="formulaire.codesCorresp4"
+                            v-model="formulaire[champ.key]"
                             type="text"
                             class="form-control"
                         >

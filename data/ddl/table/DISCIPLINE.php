@@ -9,8 +9,8 @@ return [
     'commentaire' => NULL,
     'sequence'    => 'DISCIPLINE_ID_SEQ',
     'columns'     => [
-        'CODES_CORRESP_1'       => [
-            'name'        => 'CODES_CORRESP_1',
+        'AUTRE_1'               => [
+            'name'        => 'AUTRE_1',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -21,8 +21,8 @@ return [
             'position'    => 4,
             'commentaire' => NULL,
         ],
-        'CODES_CORRESP_2'       => [
-            'name'        => 'CODES_CORRESP_2',
+        'AUTRE_2'               => [
+            'name'        => 'AUTRE_2',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -33,8 +33,8 @@ return [
             'position'    => 5,
             'commentaire' => NULL,
         ],
-        'CODES_CORRESP_3'       => [
-            'name'        => 'CODES_CORRESP_3',
+        'AUTRE_3'               => [
+            'name'        => 'AUTRE_3',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -45,8 +45,8 @@ return [
             'position'    => 6,
             'commentaire' => NULL,
         ],
-        'CODES_CORRESP_4'       => [
-            'name'        => 'CODES_CORRESP_4',
+        'AUTRE_4'               => [
+            'name'        => 'AUTRE_4',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -55,6 +55,18 @@ return [
             'nullable'    => TRUE,
             'default'     => NULL,
             'position'    => 7,
+            'commentaire' => NULL,
+        ],
+        'AUTRE_5'               => [
+            'name'        => 'AUTRE_5',
+            'type'        => 'string',
+            'bdd-type'    => 'VARCHAR2',
+            'length'      => 1000,
+            'scale'       => NULL,
+            'precision'   => NULL,
+            'nullable'    => TRUE,
+            'default'     => NULL,
+            'position'    => 8,
             'commentaire' => NULL,
         ],
         'HISTO_CREATEUR_ID'     => [
@@ -66,7 +78,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => NULL,
-            'position'    => 11,
+            'position'    => 12,
             'commentaire' => NULL,
         ],
         'HISTO_CREATION'        => [
@@ -78,7 +90,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => 'SYSDATE',
-            'position'    => 10,
+            'position'    => 11,
             'commentaire' => NULL,
         ],
         'HISTO_DESTRUCTEUR_ID'  => [
@@ -90,7 +102,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 15,
+            'position'    => 16,
             'commentaire' => NULL,
         ],
         'HISTO_DESTRUCTION'     => [
@@ -102,7 +114,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 14,
+            'position'    => 15,
             'commentaire' => NULL,
         ],
         'HISTO_MODIFICATEUR_ID' => [
@@ -114,7 +126,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => NULL,
-            'position'    => 13,
+            'position'    => 14,
             'commentaire' => NULL,
         ],
         'HISTO_MODIFICATION'    => [
@@ -126,7 +138,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => 'SYSDATE',
-            'position'    => 12,
+            'position'    => 13,
             'commentaire' => NULL,
         ],
         'ID'                    => [
@@ -174,7 +186,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => NULL,
-            'position'    => 9,
+            'position'    => 10,
             'commentaire' => NULL,
         ],
         'SOURCE_ID'             => [
@@ -186,7 +198,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => NULL,
-            'position'    => 8,
+            'position'    => 9,
             'commentaire' => NULL,
         ],
     ],

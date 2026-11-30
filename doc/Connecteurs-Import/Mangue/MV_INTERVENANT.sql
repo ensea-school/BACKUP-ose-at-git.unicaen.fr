@@ -258,13 +258,13 @@ FROM
       COALESCE( i.z_discipline_id_cnu, i.z_discipline_id_sous_cnu, i.z_discipline_id_spe_cnu ) IS NOT NULL
     THEN CASE WHEN -- alors on teste par les sections CNU et spécialités
       (
-           ',' || d.CODES_CORRESP_2 || ',' LIKE '%,' || i.z_discipline_id_cnu || NVL(i.z_discipline_id_sous_cnu,'') || ',%'
-        OR ',' || d.CODES_CORRESP_2 || ',' LIKE '%,' || i.z_discipline_id_cnu || NVL(i.z_discipline_id_sous_cnu,'00') || ',%'
+           ',' || d.AUTRE_2 || ',' LIKE '%,' || i.z_discipline_id_cnu || NVL(i.z_discipline_id_sous_cnu,'') || ',%'
+        OR ',' || d.AUTRE_2 || ',' LIKE '%,' || i.z_discipline_id_cnu || NVL(i.z_discipline_id_sous_cnu,'00') || ',%'
       )
-      AND ',' || NVL(d.CODES_CORRESP_3,'000') || ',' LIKE  '%,' || NVL(CASE WHEN d.CODES_CORRESP_3 IS NOT NULL THEN i.z_discipline_id_spe_cnu ELSE NULL END,'000') || ',%'
+      AND ',' || NVL(d.AUTRE_3,'000') || ',' LIKE  '%,' || NVL(CASE WHEN d.AUTRE_3 IS NOT NULL THEN i.z_discipline_id_spe_cnu ELSE NULL END,'000') || ',%'
     THEN 1 ELSE 0 END ELSE CASE WHEN -- sinon on teste par les disciplines du 2nd degré
       i.z_discipline_id_dis2deg IS NOT NULL
-      AND ',' || NVL(d.CODES_CORRESP_4,'') || ',' LIKE  '%,' || i.z_discipline_id_dis2deg || ',%'
+      AND ',' || NVL(d.AUTRE_4,'') || ',' LIKE  '%,' || i.z_discipline_id_dis2deg || ',%'
     THEN 1 ELSE 0 END END -- fin du test
   --
 WHERE

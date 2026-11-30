@@ -50,11 +50,11 @@ class DisciplineController extends AbstractController
         $result = [];
 
         //Libelle colonnes
-        $libellesCodesCorresp = [];
-        for ($i = 1; $i <= 4; $i++) {
-            $lcc = $this->getServiceParametres()->get('discipline_codes_corresp_' . $i . '_libelle');
-            if ($lcc) {
-                $libellesCodesCorresp[$i] = $lcc;
+        $libellesAutres = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $libelle = $this->getServiceParametres()->get('discipline_autre_' . $i . '_libelle');
+            if ($libelle) {
+                $libellesAutres[$i] = $libelle;
             }
         }
 
@@ -66,10 +66,11 @@ class DisciplineController extends AbstractController
                 'sourceCode' => $discipline->getSourceCode(),
                 'libelleCourt' => $discipline->getLibelleCourt(),
                 'libelleLong' => $discipline->getLibelleLong(),
-                'codesCorresp1' => $discipline->getCodesCorresp1(),
-                'codesCorresp2' => $discipline->getCodesCorresp2(),
-                'codesCorresp3' => $discipline->getCodesCorresp3(),
-                'codesCorresp4' => $discipline->getCodesCorresp4(),
+                'autre1' => $discipline->getAutre1(),
+                'autre2' => $discipline->getAutre2(),
+                'autre3' => $discipline->getAutre3(),
+                'autre4' => $discipline->getAutre4(),
+                'autre5' => $discipline->getAutre5(),
                 'source' => (string)$discipline->getSource(),
                 'sourceImportable' => $discipline->getSource()->getImportable(),
             ];
@@ -77,7 +78,7 @@ class DisciplineController extends AbstractController
 
 
         $result[] = [
-            $libellesCodesCorresp,
+            $libellesAutres,
             $disciplinesListe];
 
         return new AxiosModel($result);

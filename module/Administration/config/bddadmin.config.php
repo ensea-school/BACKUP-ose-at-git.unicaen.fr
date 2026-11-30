@@ -32,6 +32,7 @@ return [
             Migration\v25Workflow::class,
             Migration\v25ExportRh::class,
             Migration\v25CheminPedagogique::class,
+            Migration\v25ChampsAutres::class,
         ],
     ],
 

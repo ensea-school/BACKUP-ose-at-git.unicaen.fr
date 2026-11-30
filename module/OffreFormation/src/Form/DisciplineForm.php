@@ -46,14 +46,14 @@ class DisciplineForm extends AbstractForm
             ],
         ]);
 
-        for ($i = 1; $i <= 4; $i++) {
-            $lcc = $this->getServiceParametres()->get('discipline_codes_corresp_' . $i . '_libelle');
-            if ($lcc) {
+        for ($i = 1; $i <= 5; $i++) {
+            $libelle = $this->getServiceParametres()->get('discipline_autre_' . $i . '_libelle');
+            if ($libelle) {
                 $this->add([
                     'type'    => 'Text',
-                    'name'    => 'codes-corresp-' . $i,
+                    'name'    => 'autre-' . $i,
                     'options' => [
-                        'label' => $lcc,
+                        'label' => $libelle,
                     ],
                 ]);
             }
@@ -94,16 +94,19 @@ class DisciplineForm extends AbstractForm
             'libelle-court'   => [
                 'required' => true,
             ],
-            'codes-corresp-1' => [
+            'autre-1'         => [
                 'required' => false,
             ],
-            'codes-corresp-2' => [
+            'autre-2'         => [
                 'required' => false,
             ],
-            'codes-corresp-3' => [
+            'autre-3'         => [
                 'required' => false,
             ],
-            'codes-corresp-4' => [
+            'autre-4'         => [
+                'required' => false,
+            ],
+            'autre-5'         => [
                 'required' => false,
             ],
         ];
@@ -128,10 +131,9 @@ class DisciplineFormHydrator implements HydratorInterface
         $object->setSourceCode($data['source-code']);
         $object->setLibelleLong($data['libelle-long']);
         $object->setLibelleCourt($data['libelle-court']);
-        if (isset($data['codes-corresp-1'])) $object->setCodesCorresp1($data['codes-corresp-1']);
-        if (isset($data['codes-corresp-2'])) $object->setCodesCorresp2($data['codes-corresp-2']);
-        if (isset($data['codes-corresp-3'])) $object->setCodesCorresp3($data['codes-corresp-3']);
-        if (isset($data['codes-corresp-4'])) $object->setCodesCorresp4($data['codes-corresp-4']);
+        for ($i = 1; $i <= 5; $i++) {
+            if (isset($data['autre-' . $i])) $object->setAutre($i, $data['autre-' . $i]);
+        }
 
         return $object;
     }
@@ -150,10 +152,11 @@ class DisciplineFormHydrator implements HydratorInterface
             'source-code'     => $object->getSourceCode(),
             'libelle-long'    => $object->getLibelleLong(),
             'libelle-court'   => $object->getLibelleCourt(),
-            'codes-corresp-1' => $object->getCodesCorresp1(),
-            'codes-corresp-2' => $object->getCodesCorresp2(),
-            'codes-corresp-3' => $object->getCodesCorresp3(),
-            'codes-corresp-4' => $object->getCodesCorresp4(),
+            'autre-1'         => $object->getAutre1(),
+            'autre-2'         => $object->getAutre2(),
+            'autre-3'         => $object->getAutre3(),
+            'autre-4'         => $object->getAutre4(),
+            'autre-5'         => $object->getAutre5(),
         ];
 
         return $data;

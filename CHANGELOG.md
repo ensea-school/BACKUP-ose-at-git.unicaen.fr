@@ -21,6 +21,8 @@ OSE [24.20]
 
 * Optimisation générale de l'application
 
+* Champs autres : les disciplines et les statuts disposent désormais de 5 champs "autres" (AUTRE_1 à AUTRE_5), sur le même modèle que les intervenants, étapes, éléments pédagogiques, types de formation, fonctions référentielles, motifs de modification de service dû et structures
+
 ## Améliorations
 
 * La tolérance de dépassement de plafond est passée de 0,05 à 0,02 (#55890)
@@ -36,6 +38,8 @@ OSE [24.20]
 ## Notes de mise à jour
 
 * :warning: **Attention** : Le workflow a été réinitialisé, vous devrez le réadpter à vos besoins (Administration/Workflow).
+
+* :warning: Les colonnes `CODES_CORRESP_1` à `CODES_CORRESP_4` des tables `DISCIPLINE` et `STATUT` sont renommées en `AUTRE_1` à `AUTRE_4` (une colonne `AUTRE_5` est ajoutée). Les données et les libellés paramétrés sont conservés par la mise à jour, mais **vos requêtes personnalisées** qui y font référence (vues source d'import `SRC_*`, `MV_INTERVENANT`, états de sortie, extractions...) doivent être adaptées.
 
 * Compatible avec les versions 8.3 et 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
 

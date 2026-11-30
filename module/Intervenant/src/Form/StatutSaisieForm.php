@@ -144,12 +144,12 @@ class StatutSaisieForm extends AbstractForm
         }
 
 
-        for ($i = 1; $i <= 4; $i++) {
-            $ccLabel = $this->getServiceParametres()->get("statut_intervenant_codes_corresp_{$i}_libelle");
-            if ($ccLabel) {
-                $labels['codesCorresp' . $i] = $ccLabel;
+        for ($i = 1; $i <= 5; $i++) {
+            $autreLabel = $this->getServiceParametres()->get("statut_intervenant_autre_{$i}_libelle");
+            if ($autreLabel) {
+                $labels['autre' . $i] = $autreLabel;
             } else {
-                $ignored[] = 'codesCorresp' . $i;
+                $ignored[] = 'autre' . $i;
             }
         }
 

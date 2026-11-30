@@ -30,7 +30,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 90,
+            'position'    => 91,
             'commentaire' => NULL,
         ],
         'CLOTURE'                        => [
@@ -57,8 +57,8 @@ return [
             'position'    => 2,
             'commentaire' => NULL,
         ],
-        'CODES_CORRESP_1'                => [
-            'name'        => 'CODES_CORRESP_1',
+        'AUTRE_1'                        => [
+            'name'        => 'AUTRE_1',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -69,8 +69,8 @@ return [
             'position'    => 67,
             'commentaire' => NULL,
         ],
-        'CODES_CORRESP_2'                => [
-            'name'        => 'CODES_CORRESP_2',
+        'AUTRE_2'                        => [
+            'name'        => 'AUTRE_2',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -81,8 +81,8 @@ return [
             'position'    => 68,
             'commentaire' => NULL,
         ],
-        'CODES_CORRESP_3'                => [
-            'name'        => 'CODES_CORRESP_3',
+        'AUTRE_3'                        => [
+            'name'        => 'AUTRE_3',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -93,8 +93,8 @@ return [
             'position'    => 69,
             'commentaire' => NULL,
         ],
-        'CODES_CORRESP_4'                => [
-            'name'        => 'CODES_CORRESP_4',
+        'AUTRE_4'                        => [
+            'name'        => 'AUTRE_4',
             'type'        => 'string',
             'bdd-type'    => 'VARCHAR2',
             'length'      => 1000,
@@ -103,6 +103,18 @@ return [
             'nullable'    => TRUE,
             'default'     => NULL,
             'position'    => 70,
+            'commentaire' => NULL,
+        ],
+        'AUTRE_5'                        => [
+            'name'        => 'AUTRE_5',
+            'type'        => 'string',
+            'bdd-type'    => 'VARCHAR2',
+            'length'      => 1000,
+            'scale'       => NULL,
+            'precision'   => NULL,
+            'nullable'    => TRUE,
+            'default'     => NULL,
+            'position'    => 71,
             'commentaire' => NULL,
         ],
         'CODE_INDEMNITE'                 => [
@@ -114,7 +126,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 96,
+            'position'    => 97,
             'commentaire' => NULL,
         ],
         'CODE_INDEMNITE_PRIME'           => [
@@ -126,7 +138,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 97,
+            'position'    => 98,
             'commentaire' => NULL,
         ],
         'CONSEIL_ACA'                    => [
@@ -234,7 +246,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 80,
+            'position'    => 81,
             'commentaire' => NULL,
         ],
         'CONTRAT_GENERATION'             => [
@@ -246,7 +258,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 82,
+            'position'    => 83,
             'commentaire' => NULL,
         ],
         'CONTRAT_VISUALISATION'          => [
@@ -546,7 +558,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 100,
+            'position'    => 101,
             'commentaire' => NULL,
         ],
         'DOSSIER_IDENTITE_COMP'          => [
@@ -594,7 +606,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 104,
+            'position'    => 105,
             'commentaire' => NULL,
         ],
         'DOSSIER_STATUT'                 => [
@@ -606,7 +618,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 86,
+            'position'    => 87,
             'commentaire' => NULL,
         ],
         'DOSSIER_TEL_PERSO'              => [
@@ -642,7 +654,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 105,
+            'position'    => 106,
             'commentaire' => NULL,
         ],
         'FORMULE_VISUALISATION'          => [
@@ -666,7 +678,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => NULL,
-            'position'    => 72,
+            'position'    => 73,
             'commentaire' => NULL,
         ],
         'HISTO_CREATION'                 => [
@@ -678,7 +690,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => 'SYSDATE',
-            'position'    => 71,
+            'position'    => 72,
             'commentaire' => NULL,
         ],
         'HISTO_DESTRUCTEUR_ID'           => [
@@ -690,7 +702,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 76,
+            'position'    => 77,
             'commentaire' => NULL,
         ],
         'HISTO_DESTRUCTION'              => [
@@ -702,7 +714,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 75,
+            'position'    => 76,
             'commentaire' => NULL,
         ],
         'HISTO_MODIFICATEUR_ID'          => [
@@ -714,7 +726,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 74,
+            'position'    => 75,
             'commentaire' => NULL,
         ],
         'HISTO_MODIFICATION'             => [
@@ -726,7 +738,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => 'SYSDATE',
-            'position'    => 73,
+            'position'    => 74,
             'commentaire' => NULL,
         ],
         'ID'                             => [
@@ -762,7 +774,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 83,
+            'position'    => 84,
             'commentaire' => NULL,
         ],
         'MISSION_DECRET'                 => [
@@ -774,7 +786,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 101,
+            'position'    => 102,
             'commentaire' => NULL,
         ],
         'MISSION_EDITION'                => [
@@ -786,7 +798,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 89,
+            'position'    => 90,
             'commentaire' => NULL,
         ],
         'MISSION_INDEMNITEES'            => [
@@ -798,7 +810,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '1',
-            'position'    => 102,
+            'position'    => 103,
             'commentaire' => NULL,
         ],
         'MISSION_REALISE_EDITION'        => [
@@ -810,7 +822,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 84,
+            'position'    => 85,
             'commentaire' => NULL,
         ],
         'MISSION_VISUALISATION'          => [
@@ -822,7 +834,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '1',
-            'position'    => 88,
+            'position'    => 89,
             'commentaire' => NULL,
         ],
         'MODE_CALCUL'                    => [
@@ -834,7 +846,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 94,
+            'position'    => 95,
             'commentaire' => NULL,
         ],
         'MODE_CALCUL_PRIME'              => [
@@ -846,7 +858,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 95,
+            'position'    => 96,
             'commentaire' => NULL,
         ],
         'MODE_ENSEIGNEMENT_PREVISIONNEL' => [
@@ -858,7 +870,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => '\'semestriel\'',
-            'position'    => 91,
+            'position'    => 92,
             'commentaire' => NULL,
         ],
         'MODE_ENSEIGNEMENT_REALISE'      => [
@@ -870,7 +882,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => '\'semestriel\'',
-            'position'    => 92,
+            'position'    => 93,
             'commentaire' => NULL,
         ],
         'MODIF_SERVICE_DU'               => [
@@ -918,7 +930,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 87,
+            'position'    => 88,
             'commentaire' => NULL,
         ],
         'ORDRE'                          => [
@@ -942,7 +954,7 @@ return [
             'precision'   => NULL,
             'nullable'    => FALSE,
             'default'     => '1',
-            'position'    => 93,
+            'position'    => 94,
             'commentaire' => NULL,
         ],
         'PAIEMENT_VISUALISATION'         => [
@@ -966,7 +978,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '1',
-            'position'    => 103,
+            'position'    => 104,
             'commentaire' => NULL,
         ],
         'PJ_ARCHIVAGE'                   => [
@@ -1074,7 +1086,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 77,
+            'position'    => 78,
             'commentaire' => NULL,
         ],
         'REFERENTIEL_REALISE_EDITION'    => [
@@ -1086,7 +1098,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '1',
-            'position'    => 78,
+            'position'    => 79,
             'commentaire' => NULL,
         ],
         'REFERENTIEL_REALISE_VISU'       => [
@@ -1098,7 +1110,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '1',
-            'position'    => 79,
+            'position'    => 80,
             'commentaire' => NULL,
         ],
         'SERVICE_EXTERIEUR'              => [
@@ -1218,7 +1230,7 @@ return [
             'precision'   => 126,
             'nullable'    => FALSE,
             'default'     => '1',
-            'position'    => 81,
+            'position'    => 82,
             'commentaire' => NULL,
         ],
         'TAUX_REMU_ID'                   => [
@@ -1230,7 +1242,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 85,
+            'position'    => 86,
             'commentaire' => NULL,
         ],
         'TYPE_INTERVENANT_ID'            => [
@@ -1254,7 +1266,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 98,
+            'position'    => 99,
             'commentaire' => NULL,
         ],
         'TYPE_PAIE_PRIME'                => [
@@ -1266,7 +1278,7 @@ return [
             'precision'   => NULL,
             'nullable'    => TRUE,
             'default'     => NULL,
-            'position'    => 99,
+            'position'    => 100,
             'commentaire' => NULL,
         ],
         'TAG_VISU'                => [
@@ -1278,7 +1290,7 @@ return [
             'precision'   => 1,
             'nullable'    => FALSE,
             'default'     => '0',
-            'position'    => 105,
+            'position'    => 106,
             'commentaire' => NULL,
         ],
     ],

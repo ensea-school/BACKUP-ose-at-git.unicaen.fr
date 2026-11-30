@@ -59,5 +59,5 @@ FROM
   LEFT JOIN element_taux_regimes       etr ON etr.element_pedagogique_id = ep.id
                                           AND etr.histo_destruction      IS NULL
   LEFT JOIN discipline                 d99 ON d99.source_code            = '99'
-  LEFT JOIN discipline                   d ON ',' || d.CODES_CORRESP_1 || ',' LIKE '%,' || NVL(aq.z_discipline_id,'00') || ',%'
+  LEFT JOIN discipline                   d ON ',' || d.AUTRE_1 || ',' LIKE '%,' || NVL(aq.z_discipline_id,'00') || ',%'
                                           AND d.histo_destruction        IS NULL

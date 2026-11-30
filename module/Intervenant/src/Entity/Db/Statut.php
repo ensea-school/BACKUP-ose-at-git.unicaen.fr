@@ -3,7 +3,9 @@
 namespace Intervenant\Entity\Db;
 
 
+use Administration\Interfaces\ChampsAutresInterface;
 use Administration\Interfaces\ParametreEntityInterface;
+use Administration\Traits\ChampsAutresTrait;
 use Administration\Traits\ParametreEntityTrait;
 use Application\Provider\Privileges;
 use Dossier\Entity\Db\DossierAutre;
@@ -24,7 +26,7 @@ use Utilisateur\Entity\Db\Privilege;
  *
  * @author Laurent Lécluse <laurent.lecluse at unicaen.fr>
  */
-class Statut implements ParametreEntityInterface, RoleInterface, ResourceInterface, EntityManagerAwareInterface, PlafondPerimetreInterface, PlafondDataInterface
+class Statut implements ParametreEntityInterface, RoleInterface, ResourceInterface, EntityManagerAwareInterface, PlafondPerimetreInterface, PlafondDataInterface, ChampsAutresInterface
 {
     const CODE_AUTRES       = 'AUTRES';
     const CODE_NON_AUTORISE = 'NON_AUTORISE';
@@ -42,6 +44,7 @@ class Statut implements ParametreEntityInterface, RoleInterface, ResourceInterfa
     use ParametreEntityTrait;
     use TypeIntervenantAwareTrait;
     use EntityManagerAwareTrait;
+    use ChampsAutresTrait;
 
     private ?string $code = null;
 
@@ -190,14 +193,6 @@ class Statut implements ParametreEntityInterface, RoleInterface, ResourceInterfa
     private bool $motifNonPaiement = true;
 
     private bool $formuleVisualisation = true;
-
-    private ?string $codesCorresp1 = null;
-
-    private ?string $codesCorresp2 = null;
-
-    private ?string $codesCorresp3 = null;
-
-    private ?string $codesCorresp4 = null;
 
     private bool $mission = false;
 
@@ -1487,70 +1482,6 @@ class Statut implements ParametreEntityInterface, RoleInterface, ResourceInterfa
         return $this;
     }
 
-
-
-
-    public function getCodesCorresp1(): ?string
-    {
-        return $this->codesCorresp1;
-    }
-
-
-
-    public function setCodesCorresp1(?string $codesCorresp1): Statut
-    {
-        $this->codesCorresp1 = $codesCorresp1;
-
-        return $this;
-    }
-
-
-
-    public function getCodesCorresp2(): ?string
-    {
-        return $this->codesCorresp2;
-    }
-
-
-
-    public function setCodesCorresp2(?string $codesCorresp2): Statut
-    {
-        $this->codesCorresp2 = $codesCorresp2;
-
-        return $this;
-    }
-
-
-
-    public function getCodesCorresp3(): ?string
-    {
-        return $this->codesCorresp3;
-    }
-
-
-
-    public function setCodesCorresp3(?string $codesCorresp3): Statut
-    {
-        $this->codesCorresp3 = $codesCorresp3;
-
-        return $this;
-    }
-
-
-
-    public function getCodesCorresp4(): ?string
-    {
-        return $this->codesCorresp4;
-    }
-
-
-
-    public function setCodesCorresp4(?string $codesCorresp4): Statut
-    {
-        $this->codesCorresp4 = $codesCorresp4;
-
-        return $this;
-    }
 
 
 

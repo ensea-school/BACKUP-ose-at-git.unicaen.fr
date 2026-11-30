@@ -57,17 +57,19 @@ class Parametre implements HistoriqueAwareInterface
 
 
     /* Disciplines */
-    const DISCIPLINE_CODES_CORRESP_1_LIBELLE = 'discipline_codes_corresp_1_libelle';
-    const DISCIPLINE_CODES_CORRESP_2_LIBELLE = 'discipline_codes_corresp_2_libelle';
-    const DISCIPLINE_CODES_CORRESP_3_LIBELLE = 'discipline_codes_corresp_3_libelle';
-    const DISCIPLINE_CODES_CORRESP_4_LIBELLE = 'discipline_codes_corresp_4_libelle';
+    const DISCIPLINE_AUTRE_1_LIBELLE = 'discipline_autre_1_libelle';
+    const DISCIPLINE_AUTRE_2_LIBELLE = 'discipline_autre_2_libelle';
+    const DISCIPLINE_AUTRE_3_LIBELLE = 'discipline_autre_3_libelle';
+    const DISCIPLINE_AUTRE_4_LIBELLE = 'discipline_autre_4_libelle';
+    const DISCIPLINE_AUTRE_5_LIBELLE = 'discipline_autre_5_libelle';
 
 
     /* Statuts */
-    const STATUT_INTERVENANT_CODES_CORRESP_1_LIBELLE = 'statut_intervenant_codes_corresp_1_libelle';
-    const STATUT_INTERVENANT_CODES_CORRESP_2_LIBELLE = 'statut_intervenant_codes_corresp_2_libelle';
-    const STATUT_INTERVENANT_CODES_CORRESP_3_LIBELLE = 'statut_intervenant_codes_corresp_3_libelle';
-    const STATUT_INTERVENANT_CODES_CORRESP_4_LIBELLE = 'statut_intervenant_codes_corresp_4_libelle';
+    const STATUT_INTERVENANT_AUTRE_1_LIBELLE = 'statut_intervenant_autre_1_libelle';
+    const STATUT_INTERVENANT_AUTRE_2_LIBELLE = 'statut_intervenant_autre_2_libelle';
+    const STATUT_INTERVENANT_AUTRE_3_LIBELLE = 'statut_intervenant_autre_3_libelle';
+    const STATUT_INTERVENANT_AUTRE_4_LIBELLE = 'statut_intervenant_autre_4_libelle';
+    const STATUT_INTERVENANT_AUTRE_5_LIBELLE = 'statut_intervenant_autre_5_libelle';
 
 
     /* Contrat */

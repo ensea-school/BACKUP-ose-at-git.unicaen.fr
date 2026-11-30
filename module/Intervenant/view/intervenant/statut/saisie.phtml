@@ -73,9 +73,9 @@ $canAdd = $this->isAllowed(Privileges::getResourceId(Privileges::INTERVENANT_STA
                     </div>
                 </div>
                 <div class="row">
-                    <?php for ($i = 1; $i <= 4; $i++): if ($form->has('codesCorresp' . $i)): ?>
+                    <?php for ($i = 1; $i <= 5; $i++): if ($form->has('autre' . $i)): ?>
                         <div class="col-md-6">
-                            <?= $this->formControlGroup($form->get('codesCorresp' . $i)); ?>
+                            <?= $this->formControlGroup($form->get('autre' . $i)); ?>
                         </div>
                     <?php endif; endfor; ?>
                 </div>

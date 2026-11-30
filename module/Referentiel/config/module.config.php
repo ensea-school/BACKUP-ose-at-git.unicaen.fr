@@ -121,22 +121,11 @@ return [
                         'serviceReferentiel' => '[0-9]*',
                     ],
                 ],
-                'constatation'             => [
-                    'route'  => '/constatation',
-                    'action' => 'constatation',
-                ],
                 'suppression'              => [
                     'route'       => '/suppression/:id',
                     'action'      => 'suppression',
                     'constraints' => [
                         'id' => '[0-9]*',
-                    ],
-                ],
-                'initialisation'           => [
-                    'route'       => '/initialisation/:intervenant',
-                    'action'      => 'initialisation',
-                    'constraints' => [
-                        'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
                     ],
                 ],
                 'transfert-donnees'        => [
@@ -262,7 +251,7 @@ return [
         ],
         [
             'controller' => ServiceReferentielController::class,
-            'action'     => ['saisie', 'suppression', 'rafraichir-ligne', 'initialisation', 'constatation', 'transfert-executer'],
+            'action'     => ['saisie', 'suppression', 'rafraichir-ligne', 'transfert-executer'],
             'privileges' => [
                 Privileges::REFERENTIEL_PREVU_EDITION,
                 Privileges::REFERENTIEL_REALISE_EDITION,

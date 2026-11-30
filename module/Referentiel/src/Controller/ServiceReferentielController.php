@@ -247,50 +247,6 @@ class ServiceReferentielController extends AbstractController
 
 
 
-    public function initialisationAction ()
-    {
-        $intervenant = $this->getEvent()->getParam('intervenant');
-        $this->getProcessusPlafond()->beginTransaction();
-        $this->getServiceServiceReferentiel()->setPrevusFromPrevus($intervenant);
-        $this->getProcessusPlafond()->endTransaction($intervenant, $this->getServiceTypeVolumeHoraire()->getPrevu());
-        $this->updateTableauxBord($intervenant);
-        $errors = [];
-
-        $vm = new ViewModel();
-        $vm->setTemplate('referentiel/initialisation');
-        $vm->setVariables(compact('errors'));
-        return $vm;
-    }
-
-
-
-    public function constatationAction ()
-    {
-        $this->initFilters();
-        $services = $this->params()->fromQuery('services');
-        if ($services) {
-            $typeVolumeHoraire = $this->getServiceTypeVolumeHoraire()->getRealise();
-
-            $services = explode(',', $services);
-            foreach ($services as $sid) {
-                $service = $this->getServiceServiceReferentiel()->get($sid);
-                $service->setTypeVolumeHoraire($typeVolumeHoraire);
-                if ($this->isAllowed($service, Privileges::REFERENTIEL_REALISE_EDITION)) {
-                    $this->getProcessusPlafond()->beginTransaction();
-                    $this->getServiceServiceReferentiel()->setRealisesFromPrevus($service);
-                    $this->updateTableauxBord($service->getIntervenant(), $typeVolumeHoraire);
-                    $this->getProcessusPlafond()->endTransaction($service, $typeVolumeHoraire);
-                }
-            }
-        }
-
-        $vm = new ViewModel();
-        $vm->setTemplate('enseignement/constatation');
-
-        return $vm;
-    }
-
-
     public function transfertDonneesAction()
     {
         $this->initFilters();

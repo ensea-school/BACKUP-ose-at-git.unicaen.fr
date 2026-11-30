@@ -97,56 +97,9 @@ $.widget("ose.referentiels", {
         }
     },
 
-    setRealisesFromPrevus: function () {
-        var services = '';
-        var that = this;
-
-        this.element.find("table.service-referentiel tr.referentiel-ligne").each(function () {
-            if (services != '') services += ',';
-            services += $(this).data('id');
-        });
-        $.get(
-            unicaenVue.url("referentiel/constatation"),
-            {services: services},
-            function (data) {
-                if (data != 'OK') {
-                    that.element.find("#referentiel-prevu-to-realise-modal").modal('hide');
-                    that.element.find("#referentiel-prevu-to-realise-modal").after('<div style="margin-top:.5em">' + data + '</div>');
-                } else {
-                    window.location.reload();
-                }
-            }
-        )
-        ;
-    },
-
-    setPrevusFromPrevus: function () {
-        var that = this;
-        $.get(
-            unicaenVue.url("referentiel/initialisation/" + this.getElementPrevuToPrevu().data('intervenant')),
-            {},
-            function (data) {
-                if (data != 'OK') {
-                    that.element.find("#referentiel-prevu-to-prevu-modal").modal('hide');
-                    that.element.find("#referentiel-prevu-to-prevu-modal").after('<div style="margin-top:.5em">' + data + '</div>');
-                } else {
-                    window.location.reload();
-                }
-            }
-        );
-    },
-
     _create: function () {
         var that = this;
         this.params = this.element.data('params');
-
-
-        this.element.find(".referentiel-prevu-to-realise").on('click', function () {
-            that.setRealisesFromPrevus();
-        });
-        this.getElementPrevuToPrevu().on('click', function () {
-            that.setPrevusFromPrevus();
-        });
 
         $("body").on("service-referentiel-modify-message", function (event, data) {
 
@@ -212,11 +165,6 @@ $.widget("ose.referentiels", {
         });
 
         this.calculTotaux();
-    }
-    ,
-
-    getElementPrevuToPrevu: function () {
-        return this.element.find(".referentiel-prevu-to-prevu")
     }
 })
 ;

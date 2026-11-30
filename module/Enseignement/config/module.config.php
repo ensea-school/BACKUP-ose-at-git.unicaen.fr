@@ -118,14 +118,6 @@ return [
                         'service' => '[0-9]*',
                     ],
                 ],
-                'initialisation'         => [
-                    'route'  => '/initialisation/:intervenant',
-                    'action' => 'initialisation',
-                ],
-                'constatation'           => [
-                    'route'  => '/constatation',
-                    'action' => 'constatation',
-                ],
                 'transfert-donnees'      => [
                     'route'  => '/transfert-donnees',
                     'action' => 'transfert-donnees',
@@ -270,7 +262,7 @@ return [
         ],
         [
             'controller' => EnseignementController::class,
-            'action'     => ['saisie', 'rafraichir-ligne', 'saisie-form-refresh-vh', 'suppression', 'initialisation', 'constatation', 'transfert-executer'],
+            'action'     => ['saisie', 'rafraichir-ligne', 'saisie-form-refresh-vh', 'suppression', 'transfert-executer'],
             'privileges' => [
                 Privileges::ENSEIGNEMENT_PREVU_EDITION,
                 Privileges::ENSEIGNEMENT_REALISE_EDITION,

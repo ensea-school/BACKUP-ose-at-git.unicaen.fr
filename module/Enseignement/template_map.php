@@ -4,8 +4,6 @@
  * Commande : ose-code  module='Enseignement'
  */
 return [
-    'enseignement/constatation'                     => __DIR__ . '/view/enseignement/constatation.phtml',
-    'enseignement/initialisation'                   => __DIR__ . '/view/enseignement/initialisation.phtml',
     'enseignement/rafraichir-ligne'                 => __DIR__ . '/view/enseignement/rafraichir-ligne.phtml',
     'enseignement/volume-horaire/saisie-calendaire' => __DIR__ . '/view/enseignement/volume-horaire/saisie-calendaire.phtml',
     'enseignement/volume-horaire/saisie'            => __DIR__ . '/view/enseignement/volume-horaire/saisie.phtml',

@@ -312,21 +312,16 @@ $fieldsets = $form->getFieldsets();
                 var selectSituationMatrimoniale = $("select[name='DossierIdentite[situationMatrimoniale]']");
                 var dateSituationMatrimoniale = $("input[name='DossierIdentite[dateSituationMatrimoniale]']").parent('div').parent('div');
 
-                var situation = $("option:selected", selectSituationMatrimoniale).html();
+                var celibataireId = String(selectSituationMatrimoniale.data('celibataire-id') ?? '');
 
-                if (situation == 'Célibataire' || situation == '- NON RENSEIGNÉ') {
-                    dateSituationMatrimoniale.hide();
+                // La date est sans objet si la situation n'est pas renseignée ou si célibataire (cf. IntervenantDossierHydrator)
+                function toggleDateSituationMatrimoniale() {
+                    var situation = String(selectSituationMatrimoniale.val() ?? '');
+                    dateSituationMatrimoniale.toggle(situation !== '' && situation !== celibataireId);
                 }
 
-                selectSituationMatrimoniale.change(function () {
-                    var situation = $("option:selected", selectSituationMatrimoniale).html();
-                    console.log(situation);
-                    if (situation == 'Célibataire' || situation == '- NON RENSEIGNÉ -') {
-                        dateSituationMatrimoniale.hide();
-                    } else {
-                        dateSituationMatrimoniale.show();
-                    }
-                });
+                toggleDateSituationMatrimoniale();
+                selectSituationMatrimoniale.change(toggleDateSituationMatrimoniale);
             }
 
 

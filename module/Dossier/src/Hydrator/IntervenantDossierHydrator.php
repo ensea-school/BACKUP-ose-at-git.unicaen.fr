@@ -4,6 +4,7 @@ namespace Dossier\Hydrator;
 
 use Dossier\Entity\Db\IntervenantDossier;
 use Dossier\Service\Traits\EmployeurServiceAwareTrait;
+use Intervenant\Entity\Db\SituationMatrimoniale;
 use Intervenant\Entity\Db\Statut;
 use Intervenant\Service\CiviliteServiceAwareTrait;
 use Intervenant\Service\SituationMatrimonialeServiceAwareTrait;
@@ -163,9 +164,13 @@ class IntervenantDossierHydrator implements HydratorInterface
             $situationMatrimoniale = (!empty($data['DossierIdentite']['situationMatrimoniale'])) ?
                 $this->getServiceSituationMatrimoniale()->get($data['DossierIdentite']['situationMatrimoniale']) : null;
             $object->setSituationMatrimoniale($situationMatrimoniale);
-            //Date de la situation matrimoniale
-            $dateSituationMatrimoniale = (!empty($data['DossierIdentite']['dateSituationMatrimoniale'])) ?
-                \DateTime::createFromFormat('Y-m-d', $data['DossierIdentite']['dateSituationMatrimoniale']) : null;
+            //Date de la situation matrimoniale : sans objet si la situation n'est pas renseignée ou si célibataire
+            $dateSituationMatrimoniale = null;
+            if ($situationMatrimoniale
+                && $situationMatrimoniale->getCode() !== SituationMatrimoniale::CODE_CELIBATAIRE
+                && !empty($data['DossierIdentite']['dateSituationMatrimoniale'])) {
+                $dateSituationMatrimoniale = \DateTime::createFromFormat('!Y-m-d', $data['DossierIdentite']['dateSituationMatrimoniale']) ?: null;
+            }
             $object->setDateSituationMatrimoniale($dateSituationMatrimoniale);
         }
         //hydratation de l'identité complémentaire

@@ -8,6 +8,7 @@ namespace Intervenant\Entity\Db;
  */
 class SituationMatrimoniale
 {
+    const CODE_CELIBATAIRE = 'CEL';
 
     /**
      * @var integer

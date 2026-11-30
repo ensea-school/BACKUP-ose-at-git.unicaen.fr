@@ -408,6 +408,10 @@ class EnseignementController extends AbstractController
             return new JsonModel(['rows' => [], 'message' => 'Intervenant introuvable.']);
         }
 
+        if (!$this->canTransferer($intervenant, $mode)) {
+            return new JsonModel(['rows' => [], 'message' => 'Vous n’êtes pas autorisé à effectuer ce transfert pour cet intervenant.']);
+        }
+
         if ($mode === 'prevu-to-prevu') {
             foreach ($this->getTransfertPrevuEnseignementData($intervenant) as $item) {
                 $rows[] = [
@@ -464,6 +468,24 @@ class EnseignementController extends AbstractController
 
 
 
+    /**
+     * L'intervenant est transmis en paramètre de requête (et non dans la route) :
+     * l'assertion de contrôleur ne le voit pas, on contrôle donc ici le droit d'édition
+     * correspondant au mode (bon intervenant, statut autorisant le prévu / réalisé, privilège).
+     */
+    private function canTransferer(Intervenant $intervenant, string $mode): bool
+    {
+        $privilege = match ($mode) {
+            'prevu-to-prevu'   => Privileges::ENSEIGNEMENT_PREVU_EDITION,
+            'prevu-to-realise' => Privileges::ENSEIGNEMENT_REALISE_EDITION,
+            default            => null,
+        };
+
+        return $privilege !== null && $this->isAllowed($intervenant, $privilege);
+    }
+
+
+
     private function getTransfertPrevuEnseignementData(Intervenant $intervenant): array
     {
         $data = $this->getServiceService()->getPrevusFromPrevusData($intervenant, true);
@@ -509,6 +531,10 @@ class EnseignementController extends AbstractController
             return new JsonModel(['success' => false, 'message' => 'Type de transfert inconnu.']);
         }
 
+        if (!$this->canTransferer($intervenant, $mode)) {
+            return new JsonModel(['success' => false, 'message' => 'Vous n’êtes pas autorisé à effectuer ce transfert pour cet intervenant.']);
+        }
+
         if ($mode === 'prevu-to-prevu') {
             $eligibleIds = [];
             foreach ($this->getTransfertPrevuEnseignementData($intervenant) as $item) {
@@ -522,9 +548,6 @@ class EnseignementController extends AbstractController
             }
             $typeVolumeHoraire = $this->getServiceTypeVolumeHoraire()->getPrevu();
         } else {
-            if (!$this->isAllowed($intervenant, Privileges::ENSEIGNEMENT_REALISE_EDITION)) {
-                return new JsonModel(['success' => false, 'message' => "Vous n’êtes pas autorisé à modifier le service réalisé."]);
-            }
             $typeVolumeHoraire = $this->getServiceTypeVolumeHoraire()->getRealise();
             $services = [];
             foreach ($ids as $id) {

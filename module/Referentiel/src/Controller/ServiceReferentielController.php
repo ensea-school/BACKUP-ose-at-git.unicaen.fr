@@ -260,6 +260,9 @@ class ServiceReferentielController extends AbstractController
         if (!$intervenant) {
             return new JsonModel(['rows' => [], 'message' => 'Intervenant introuvable.']);
         }
+        if (!$this->canTransferer($intervenant, $mode)) {
+            return new JsonModel(['rows' => [], 'message' => 'Vous n’êtes pas autorisé à effectuer ce transfert pour cet intervenant.']);
+        }
 
         $rows = [];
         if ($mode === 'prevu-to-prevu') {
@@ -310,6 +313,23 @@ class ServiceReferentielController extends AbstractController
     }
 
 
+    /**
+     * L'intervenant est transmis en paramètre de requête (et non dans la route) :
+     * l'assertion de contrôleur ne le voit pas, on contrôle donc ici le droit d'édition
+     * correspondant au mode (bon intervenant, statut autorisant le prévu / réalisé, privilège).
+     */
+    private function canTransferer(Intervenant $intervenant, string $mode): bool
+    {
+        $privilege = match ($mode) {
+            'prevu-to-prevu'   => Privileges::REFERENTIEL_PREVU_EDITION,
+            'prevu-to-realise' => Privileges::REFERENTIEL_REALISE_EDITION,
+            default            => null,
+        };
+
+        return $privilege !== null && $this->isAllowed($intervenant, $privilege);
+    }
+
+
     private function getTransfertPrevuReferentielData(Intervenant $intervenant, bool $matchTargetComments = false): array
     {
         $data = $this->getServiceServiceReferentiel()->getPrevusFromPrevusData($intervenant, true, $matchTargetComments);
@@ -345,6 +365,9 @@ class ServiceReferentielController extends AbstractController
         if (!in_array($mode, ['prevu-to-prevu', 'prevu-to-realise'], true)) {
             return new JsonModel(['success' => false, 'message' => 'Type de transfert inconnu.']);
         }
+        if (!$this->canTransferer($intervenant, $mode)) {
+            return new JsonModel(['success' => false, 'message' => 'Vous n’êtes pas autorisé à effectuer ce transfert pour cet intervenant.']);
+        }
 
         $type = $mode === 'prevu-to-prevu'
             ? $this->getServiceTypeVolumeHoraire()->getPrevu()
@@ -357,9 +380,6 @@ class ServiceReferentielController extends AbstractController
             }
             $ids = array_values(array_intersect($ids, $eligible));
         } else {
-            if (!$this->isAllowed($intervenant, Privileges::REFERENTIEL_REALISE_EDITION)) {
-                return new JsonModel(['success' => false, 'message' => 'Vous n’êtes pas autorisé à modifier le référentiel réalisé.']);
-            }
             $this->initFilters();
             foreach ($ids as $id) {
                 $service = $this->getServiceServiceReferentiel()->get($id);

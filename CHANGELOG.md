@@ -50,19 +50,23 @@ OSE [24.20]
 ---
 # OSE 24.22 (à venir)
 
+## Nouveautés
+
+* Nouveau privilège « Visualisation des données essentielles » (Intervenant), permettant de contrôler l'affichage du code et du numéro personnel (code RH) de l'intervenant (#68426)
+* Nouvelle fenêtre de report des enseignements et du référentiel (année précédente vers prévisionnel, prévisionnel vers réalisé) permettant de sélectionner les lignes à reporter (#47608)
+
 ## Améliorations
+
 * Permettre des exports RH pour un intervenant sur les années passées (#68325)
 * Correction pour que la modal de modification d'une ligne de service se ferme après l'enregistrement (#68263)
 * Un service hors établissement ne peut plus être saisi pour un intervenant sans structure d'affectation : il n'était pas enregistré, sans aucun message. Un message remplace désormais le bouton d'enregistrement (#68195)
 * Controle de la cohérence des dates a la création d'une offre d'emploi. (#68322)
-* Ajout d'un privilege pour l'affichage des données essentielles de l'intervenant. (#68426)
-* Changement dans la maniere dont le service et le enseignement previsionnels sont basculés d'une année sur l'autre. (#47608)
 * Ajout du créateur et de la date de création dans la fiche de l'intervenant. (#68561)
 
 
 ## Notes de mise à jour
 
-Attention, cette version nécessite une montée en version de votre version de PHP en 8.3 ou 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
+:warning: Attention, cette version nécessite une montée en version de votre version de PHP en 8.3 ou 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
 
 
 # OSE 24.21 (29/10/26)

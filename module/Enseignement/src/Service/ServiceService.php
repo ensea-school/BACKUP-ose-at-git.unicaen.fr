@@ -714,7 +714,8 @@ class ServiceService extends AbstractEntityService
             $serviceAllreadyExists = $this->getBy(
                 $entity->getIntervenant(),
                 $entity->getElementPedagogique(),
-                $entity->getEtablissement()
+                $entity->getEtablissement(),
+                $entity->getDescription()
             );
         }
         if ($serviceAllreadyExists) {

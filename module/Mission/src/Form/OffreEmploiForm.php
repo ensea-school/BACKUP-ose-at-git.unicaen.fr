@@ -4,6 +4,7 @@ namespace Mission\Form;
 
 use Application\Form\AbstractForm;
 use Application\Service\Traits\ContextServiceAwareTrait;
+use Laminas\Stdlib\ArrayUtils;
 use Lieu\Form\Element\Structure;
 use Lieu\Service\StructureServiceAwareTrait;
 use Mission\Entity\Db\OffreEmploi;
@@ -57,12 +58,13 @@ class OffreEmploiForm extends AbstractForm
     public function getInputFilterSpecification()
     {
 
-        $dateDebut = new \DateTime($this->get('dateDebut')->getValue());
-        $dateFin   = new \DateTime($this->get('dateFin')->getValue());
+        $dateDebut = new \DateTime($this->get('dateDebut')->getValue() ?? '');
+        $dateFin   = new \DateTime($this->get('dateFin')->getValue() ?? '');
         $annee     = $this->getServiceContext()->getAnnee();
 
-        return [
-            'dateDebut'      => [
+        // On complète les filtres générés par spec() (description obligatoire, FloatFromString, etc.) au lieu de les écraser
+        return ArrayUtils::merge(parent::getInputFilterSpecification(), [
+            'dateDebut' => [
                 'required'   => true,
                 'validators' => [
                     new DateMissionValidator(['annee'        => $annee,
@@ -72,14 +74,10 @@ class OffreEmploiForm extends AbstractForm
                     ]),
                 ],
             ],
-            'dateFin'        => [
+            'dateFin'   => [
                 'required' => true,
             ],
-            'tauxRemuMajore' => [
-                'required' => false,
-            ],
-
-        ];
+        ]);
     }
 
 }

@@ -31,13 +31,13 @@ class IntervenantDossierHydrator implements HydratorInterface
     use SituationMatrimonialeServiceAwareTrait;
 
 
-    private $defaultStatut;
+    private ?statut $defaultStatut = null;
 
 
 
     /**
      *
-     * @param Statut $defaultStatut
+     * @param ?Statut $defaultStatut
      */
     public function __construct(?Statut $defaultStatut = null)
     {
@@ -58,20 +58,20 @@ class IntervenantDossierHydrator implements HydratorInterface
 
         /* Extract fieldset dossier identite */
         $data['DossierIdentite'] = [
-            'nomUsuel'                  => $object->getNomUsuel(),
-            'nomPatronymique'           => $object->getNomPatronymique(),
-            'prenom'                    => $object->getPrenom(),
-            'civilite'                  => ($object->getCivilite()) ? $object->getCivilite()->getId() : '',
-            'situationMatrimoniale'     => ($object->getSituationMatrimoniale()) ? $object->getSituationMatrimoniale()->getId() : '',
-            'dateSituationMatrimoniale' => $object->getDateSituationMatrimoniale(),
+            'nomUsuel'        => $object->getNomUsuel(),
+            'nomPatronymique' => $object->getNomPatronymique(),
+            'prenom'          => $object->getPrenom(),
+            'civilite'        => ($object->getCivilite()) ? $object->getCivilite()->getId() : '',
+            'dateNaissance'   => $object->getDateNaissance(),
         ];
 
         $data['DossierIdentiteComplementaire'] = [
-            'dateNaissance'        => $object->getDateNaissance(),
-            'paysNaissance'        => ($object->getPaysNaissance()) ? $object->getPaysNaissance()->getId() : '',
-            'paysNationalite'      => ($object->getPaysNationalite()) ? $object->getPaysNationalite()->getId() : '',
-            'departementNaissance' => ($object->getDepartementNaissance()) ? $object->getDepartementNaissance()->getId() : '',
-            'villeNaissance'       => $object->getCommuneNaissance(),
+            'paysNaissance'             => ($object->getPaysNaissance()) ? $object->getPaysNaissance()->getId() : '',
+            'paysNationalite'           => ($object->getPaysNationalite()) ? $object->getPaysNationalite()->getId() : '',
+            'departementNaissance'      => ($object->getDepartementNaissance()) ? $object->getDepartementNaissance()->getId() : '',
+            'villeNaissance'            => $object->getCommuneNaissance(),
+            'situationMatrimoniale'     => ($object->getSituationMatrimoniale()) ? $object->getSituationMatrimoniale()->getId() : '',
+            'dateSituationMatrimoniale' => $object->getDateSituationMatrimoniale(),
         ];
 
 
@@ -147,7 +147,7 @@ class IntervenantDossierHydrator implements HydratorInterface
      * @return object
      */
 
-    public function hydrate(array $data, $object)
+    public function hydrate(array $data, object $object): object
     {
         /* @var $object IntervenantDossier */
         //Hydratation de l'indentité
@@ -160,25 +160,15 @@ class IntervenantDossierHydrator implements HydratorInterface
             $civilite = (!empty($data['DossierIdentite']['civilite'])) ?
                 $this->getServiceCivilite()->get($data['DossierIdentite']['civilite']) : null;
             $object->setCivilite($civilite);
-            //Situation matrimoniale
-            $situationMatrimoniale = (!empty($data['DossierIdentite']['situationMatrimoniale'])) ?
-                $this->getServiceSituationMatrimoniale()->get($data['DossierIdentite']['situationMatrimoniale']) : null;
-            $object->setSituationMatrimoniale($situationMatrimoniale);
-            //Date de la situation matrimoniale : sans objet si la situation n'est pas renseignée ou si célibataire
-            $dateSituationMatrimoniale = null;
-            if ($situationMatrimoniale
-                && $situationMatrimoniale->getCode() !== SituationMatrimoniale::CODE_CELIBATAIRE
-                && !empty($data['DossierIdentite']['dateSituationMatrimoniale'])) {
-                $dateSituationMatrimoniale = \DateTime::createFromFormat('!Y-m-d', $data['DossierIdentite']['dateSituationMatrimoniale']) ?: null;
-            }
-            $object->setDateSituationMatrimoniale($dateSituationMatrimoniale);
+            //Date de naissance
+            $dateNaissance = (!empty($data['DossierIdentite']['dateNaissance'])) ?
+                \DateTime::createFromFormat('Y-m-d', $data['DossierIdentite']['dateNaissance']) : null;
+            $object->setDateNaissance($dateNaissance);
+
         }
         //hydratation de l'identité complémentaire
         if (isset($data['DossierIdentiteComplementaire'])) {
-            //Date de naissance
-            $dateNaissance = (!empty($data['DossierIdentiteComplementaire']['dateNaissance'])) ?
-                \DateTime::createFromFormat('Y-m-d', $data['DossierIdentiteComplementaire']['dateNaissance']) : null;
-            $object->setDateNaissance($dateNaissance);
+
             //Pays de naissance
             $paysNaissance = (!empty($data['DossierIdentiteComplementaire']['paysNaissance'])) ?
                 $this->getServicePays()->get($data['DossierIdentiteComplementaire']['paysNaissance']) : null;
@@ -197,6 +187,18 @@ class IntervenantDossierHydrator implements HydratorInterface
             $object->setDepartementNaissance($departementNaissance);
 
             $object->setCommuneNaissance(trim($data['DossierIdentiteComplementaire']['villeNaissance']));
+            //Situation matrimoniale
+            $situationMatrimoniale = (!empty($data['DossierIdentiteComplementaire']['situationMatrimoniale'])) ?
+                $this->getServiceSituationMatrimoniale()->get($data['DossierIdentiteComplementaire']['situationMatrimoniale']) : null;
+            $object->setSituationMatrimoniale($situationMatrimoniale);
+            //Date de la situation matrimoniale : sans objet si la situation n'est pas renseignée ou si célibataire
+            $dateSituationMatrimoniale = null;
+            if ($situationMatrimoniale
+                && $situationMatrimoniale->getCode() !== SituationMatrimoniale::CODE_CELIBATAIRE
+                && !empty($data['DossierIdentiteComplementaire']['dateSituationMatrimoniale'])) {
+                $dateSituationMatrimoniale = \DateTime::createFromFormat('!Y-m-d', $data['DossierIdentiteComplementaire']['dateSituationMatrimoniale']) ?: null;
+            }
+            $object->setDateSituationMatrimoniale($dateSituationMatrimoniale);
         }
         //Hydratation de l'adresse
         if (isset($data['DossierAdresse'])) {
@@ -226,18 +228,15 @@ class IntervenantDossierHydrator implements HydratorInterface
         if (isset($data['DossierContact'])) {
 
             $object->setEmailPerso(trim($data['DossierContact']['emailPersonnel']));
-            //$object->setEmailPro($data['DossierContact']['emailEtablissement']);
             $object->setTelPro(trim($data['DossierContact']['telephoneProfessionnel']));
             $object->setTelPerso(trim($data['DossierContact']['telephonePersonnel']));
         }
 
 
-        //Hydratation de INSEE
+        //Hydratation d'INSEE
         if (isset($data['DossierInsee'])) {
             $object->setNumeroInsee(trim($data['DossierInsee']['numeroInsee']));
             $object->setNumeroInseeProvisoire($data['DossierInsee']['numeroInseeEstProvisoire']);
-        } else {
-            $object->setNumeroInseeProvisoire(false);
         }
 
         //Hydratation de Iban
@@ -247,7 +246,7 @@ class IntervenantDossierHydrator implements HydratorInterface
             $object->setRibHorsSepa($data['DossierBancaire']['ribHorsSepa']);
         }
 
-        //Hydratation de employeur
+        //Hydratation d'employeur
         if (isset($data['DossierEmployeur'])) {
             $employeur = (!empty($data['DossierEmployeur']['employeur']['id'])) ?
                 $this->getServiceEmployeur()->get($data['DossierEmployeur']['employeur']['id']) : null;
@@ -259,32 +258,33 @@ class IntervenantDossierHydrator implements HydratorInterface
         if (!empty($data['DossierStatut']['statut'])) {
             $statut = $this->getServiceStatut()->get($data['DossierStatut']['statut']);
             $object->setStatut($statut);
-        } else {
-            $object->setStatut(null);
         }
 
         //Hydratation des champs autres
         if (isset($data['DossierAutres'])) {
-            $object->setAutre1((isset($data['DossierAutres']['champ-autre-1'])) ? $data['DossierAutres']['champ-autre-1'] : '');
-            $object->setAutre2((isset($data['DossierAutres']['champ-autre-2'])) ? $data['DossierAutres']['champ-autre-2'] : '');
-            $object->setAutre3((isset($data['DossierAutres']['champ-autre-3'])) ? $data['DossierAutres']['champ-autre-3'] : '');
-            $object->setAutre4((isset($data['DossierAutres']['champ-autre-4'])) ? $data['DossierAutres']['champ-autre-4'] : '');
-            $object->setAutre5((isset($data['DossierAutres']['champ-autre-5'])) ? $data['DossierAutres']['champ-autre-5'] : '');
+            for ($i = 1; $i <= 5; $i++) {
+                $champ = 'champ-autre-' . $i;
+                if (isset($data['DossierAutres'][$champ])) {
+                    $method = 'setAutre' . $i;
+                    $object->$method($data['DossierAutres'][$champ]);
+                }
+            }
         }
+
 
         return $object;
     }
 
 
 
-    public function getDefaultStatut()
+    public function getDefaultStatut(): ?Statut
     {
         return $this->defaultStatut;
     }
 
 
 
-    public function setDefaultStatut($defaultStatut = null)
+    public function setDefaultStatut(?Statut $defaultStatut = null): self
     {
         $this->defaultStatut = $defaultStatut;
 

@@ -8,6 +8,7 @@ use Application\Service\Traits\ContextServiceAwareTrait;
 use Dossier\Entity\Db\IntervenantDossier;
 use Dossier\Validator\DepartementNaissanceValidator;
 use Dossier\Validator\PaysNaissanceValidator;
+use Intervenant\Entity\Db\SituationMatrimoniale;
 use Intervenant\Entity\Db\Statut;
 use Intervenant\Service\CiviliteServiceAwareTrait;
 use Intervenant\Service\SituationMatrimonialeServiceAwareTrait;
@@ -135,6 +136,12 @@ class DossierIdentiteComplementaireFieldset extends AbstractFieldset
 
         $this->get('situationMatrimoniale')
             ->setValueOptions(['' => '- NON RENSEIGNÉ -'] + \UnicaenApp\Util::collectionAsOptions($this->getServiceSituationMatrimoniale()->getList()));
+
+        // Permet au JS de masquer la date « depuis le » quand elle est sans objet (célibataire)
+        $celibataire = $this->getServiceSituationMatrimoniale()->getSituationMatrimonialeByCode(SituationMatrimoniale::CODE_CELIBATAIRE);
+        if ($celibataire) {
+            $this->get('situationMatrimoniale')->setAttribute('data-celibataire-id', $celibataire->getId());
+        }
 
         //Gestion des labels selon les règles du statut intervenant sur les données contact
         $dossierIntervenant       = $this->getOption('dossierIntervenant');

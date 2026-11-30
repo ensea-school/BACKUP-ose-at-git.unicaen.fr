@@ -2,21 +2,20 @@
 
 namespace Enseignement\Controller;
 
+use Administration\Service\ParametresServiceAwareTrait;
 use Application\Controller\AbstractController;
-use Application\Entity\Db\Validation;
-use Application\Provider\Privilege\Privileges;
+use Application\Provider\Privileges;
+use Application\Provider\Tbl\TblProvider;
 use Application\Service\Traits\ContextServiceAwareTrait;
-use Application\Service\Traits\EtatSortieServiceAwareTrait;
 use Application\Service\Traits\LocalContextServiceAwareTrait;
-use Application\Service\Traits\ParametresServiceAwareTrait;
 use Application\Service\Traits\PeriodeServiceAwareTrait;
-use Application\Service\Traits\WorkflowServiceAwareTrait;
 use Enseignement\Entity\Db\Service;
 use Enseignement\Form\EnseignementSaisieFormAwareTrait;
 use Enseignement\Processus\EnseignementProcessusAwareTrait;
 use Enseignement\Processus\ValidationEnseignementProcessusAwareTrait;
 use Enseignement\Service\ServiceServiceAwareTrait;
 use Enseignement\Service\VolumeHoraireServiceAwareTrait;
+use EtatSortie\Service\EtatSortieServiceAwareTrait;
 use Intervenant\Entity\Db\Intervenant;
 use Intervenant\Service\IntervenantServiceAwareTrait;
 use Laminas\View\Model\JsonModel;
@@ -37,6 +36,9 @@ use Service\Service\EtatVolumeHoraireServiceAwareTrait;
 use Service\Service\RegleStructureValidationServiceAwareTrait;
 use Service\Service\TypeVolumeHoraireServiceAwareTrait;
 use UnicaenApp\View\Model\MessengerViewModel;
+use Workflow\Entity\Db\Validation;
+use Workflow\Service\ValidationServiceAwareTrait;
+use Workflow\Service\WorkflowServiceAwareTrait;
 
 /**
  * Description of EnseignementController
@@ -68,8 +70,9 @@ class EnseignementController extends AbstractController
     use EtatSortieServiceAwareTrait;
     use ElementPedagogiqueServiceAwareTrait;
     use EtablissementServiceAwareTrait;
+    use ValidationServiceAwareTrait;
 
-    public function prevuAction ()
+    public function prevuAction()
     {
         $prevu = $this->getServiceTypeVolumeHoraire()->getPrevu();
 
@@ -78,17 +81,23 @@ class EnseignementController extends AbstractController
 
 
 
-    public function indexAction (?TypeVolumeHoraire $typeVolumeHoraire = null)
+    public function indexAction(?TypeVolumeHoraire $typeVolumeHoraire = null)
     {
         $this->initFilters();
         $this->em()->getFilters()->enable('historique')->init([
-            \OffreFormation\Entity\Db\CheminPedagogique::class,
-        ]);
+                                                                  \OffreFormation\Entity\Db\CheminPedagogique::class,
+                                                              ]);
 
         /* @var $intervenant Intervenant */
-
         $intervenant       = $this->getEvent()->getParam('intervenant');
         $etatVolumeHoraire = $this->getServiceEtatVolumeHoraire()->getSaisi();
+
+        if ($this->params()->fromQuery('menu', false) !== false) { // pour gérer uniquement l'affichage du menu
+            $vh = new ViewModel();
+            $vh->setTemplate('intervenant/intervenant/menu');
+
+            return $vh;
+        }
 
         if (!$intervenant) {
             throw new \LogicException('Intervenant non précisé ou inexistant');
@@ -104,7 +113,14 @@ class EnseignementController extends AbstractController
 
         $enseignements = $this->getProcessusEnseignement()->getEnseignements($recherche);
 
-        $vm->setVariables(compact('intervenant', 'typeVolumeHoraire', 'enseignements'));
+        /* Clôture de saisie (si nécessaire) */
+        if ($typeVolumeHoraire?->isRealise() && $intervenant->getStatut()->getCloture()) {
+            $cloture = $this->getServiceValidation()->getValidationClotureServices($intervenant);
+        } else {
+            $cloture = null;
+        }
+
+        $vm->setVariables(compact('intervenant', 'typeVolumeHoraire', 'enseignements', 'cloture'));
 
         return $vm;
     }
@@ -117,21 +133,21 @@ class EnseignementController extends AbstractController
      * éventuelles
      * (services sur des enseignements fermés, etc.)
      */
-    protected function initFilters ()
+    protected function initFilters()
     {
         $this->em()->getFilters()->enable('historique')->init([
-            \Enseignement\Entity\Db\Service::class,
-            \Enseignement\Entity\Db\VolumeHoraire::class,
-            \Application\Entity\Db\Validation::class,
-        ]);
+                                                                  \Enseignement\Entity\Db\Service::class,
+                                                                  \Enseignement\Entity\Db\VolumeHoraire::class,
+                                                                  \Workflow\Entity\Db\Validation::class,
+                                                              ]);
         $this->em()->getFilters()->enable('annee')->init([
-            ElementPedagogique::class,
-        ]);
+                                                             ElementPedagogique::class,
+                                                         ]);
     }
 
 
 
-    public function realiseAction ()
+    public function realiseAction()
     {
         $realise = $this->getServiceTypeVolumeHoraire()->getRealise();
 
@@ -140,7 +156,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function saisieAction ()
+    public function saisieAction()
     {
         $this->initFilters();
 
@@ -221,13 +237,12 @@ class EnseignementController extends AbstractController
                         }
 
                         $service = $this->getServiceService()->save($service);
-                        $this->em()->getConnection()->setAutoCommit(false);
-                        $saved   = $service;
+                        $saved = $service;
                         $form->get('service')->get('id')->setValue($service->getId()); // transmet le nouvel ID
                         $hFin = $service->getVolumeHoraireListe()->getHeures();
                         $this->updateTableauxBord($service->getIntervenant());
                         $entities = [$service];
-                        foreach ($service->getVolumeHoraire() as $volumeHoraire) {
+                        foreach( $service->getVolumeHoraire() as $volumeHoraire) {
                             $entities[] = $volumeHoraire;
                         }
                         if (!$this->getProcessusPlafond()->endTransaction($entities, $typeVolumeHoraire, $hFin < $hDeb)) {
@@ -257,7 +272,7 @@ class EnseignementController extends AbstractController
 
 
 
-    private function updateTableauxBord (Intervenant $intervenant, $validation = false)
+    private function updateTableauxBord(Intervenant $intervenant, $validation = false)
     {
         $this->getServiceWorkflow()->calculerTableauxBord([
             'formule',
@@ -268,16 +283,16 @@ class EnseignementController extends AbstractController
             'plafond_structure',
             'plafond_referentiel',
             'plafond_element',
-        ], $intervenant);
+                                                          ], $intervenant);
 
         if (!$validation) {
-            $this->getServiceWorkflow()->calculerTableauxBord(['piece_jointe_demande', 'piece_jointe_fournie'], $intervenant);
+            $this->getServiceWorkflow()->calculerTableauxBord([TblProvider::PIECE_JOINTE], $intervenant);
         }
     }
 
 
 
-    public function rafraichirLigneAction ()
+    public function rafraichirLigneAction()
     {
         $this->initFilters();
 
@@ -303,7 +318,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function saisieFormRefreshVhAction ()
+    public function saisieFormRefreshVhAction()
     {
         $this->initFilters();
 
@@ -317,14 +332,12 @@ class EnseignementController extends AbstractController
         $service = $this->getServiceService();
         $form    = $this->getFormServiceEnseignementSaisie();
         $form->setTypeVolumeHoraire($typeVolumeHoraire);
-        $element = $this->context()->elementPedagogiqueFromPost('element');
-        if (!$element instanceof \OffreFormation\Entity\Db\ElementPedagogique) {
-            $element = $this->getServiceElementPedagogique()->get($element);
-        }
-        $etablissement = $this->context()->etablissementFromPost();
-        if (!$etablissement instanceof Etablissement) {
-            $etablissement = $this->getServiceEtablissement()->get($etablissement);
-        }
+
+        $elementId = $this->params()->fromPost('element');
+        $element   = $elementId ? $this->em()->find(ElementPedagogique::class, $elementId) : null;
+
+        $etablissementId = $this->params()->fromPost('etablissement');
+        $etablissement   = $etablissementId ? $this->em()->find(Etablissement::class, $etablissementId) : null;
 
         if ($serviceId) {
             /* @var $entity Service */
@@ -355,7 +368,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function suppressionAction ()
+    public function suppressionAction()
     {
         $typeVolumeHoraire = $this->params()->fromQuery('type-volume-horaire', $this->params()->fromPost('type-volume-horaire'));
         if (empty($typeVolumeHoraire)) {
@@ -618,7 +631,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function importAgendaPrevisionnelAction ()
+    public function importAgendaPrevisionnelAction()
     {
         $intervenant = $this->getEvent()->getParam('intervenant');
         $this->getServiceService()->setPrevusFromAgenda($intervenant);
@@ -629,7 +642,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function validationPrevuAction ()
+    public function validationPrevuAction()
     {
         $typeVolumeHoraire = $this->getServiceTypeVolumeHoraire()->getPrevu();
 
@@ -638,14 +651,11 @@ class EnseignementController extends AbstractController
 
 
 
-    private function validationAction (TypeVolumeHoraire $typeVolumeHoraire)
+    private function validationAction(TypeVolumeHoraire $typeVolumeHoraire)
     {
         $this->initFilters();
 
-        $role = $this->getServiceContext()->getSelectedIdentityRole();
-
-        $filterStructure = null;//$role->getStructure(); // pour filtrer les affichages à la structure concernée uniquement
-        // pas de filtre pour qu'une composante puisse voir ses enseignements validée par d'autres en prévisionnel
+        $filterStructure = $this->getServiceContext()->getStructure();
 
         $intervenant = $this->getEvent()->getParam('intervenant');
         /* @var $intervenant Intervenant */
@@ -682,7 +692,7 @@ class EnseignementController extends AbstractController
 
         /* Messages */
         if (empty($services['non-valides'])) {
-            if ($role->getIntervenant()) {
+            if ($this->getServiceContext()->getIntervenant()) {
                 $message = sprintf(
                     "Tous vos enseignements %s ont été validés.",
                     $typeVolumeHoraire->isPrevu() ? "prévisionnels" : "réalisés"
@@ -705,7 +715,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function validationRealiseAction ()
+    public function validationRealiseAction()
     {
         $typeVolumeHoraire = $this->getServiceTypeVolumeHoraire()->getRealise();
 
@@ -714,7 +724,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function validerAction ()
+    public function validerAction()
     {
         $this->initFilters();
 
@@ -756,7 +766,7 @@ class EnseignementController extends AbstractController
 
 
 
-    public function devaliderAction ()
+    public function devaliderAction()
     {
         $this->initFilters();
 

@@ -2,13 +2,15 @@
 
 namespace Referentiel;
 
-use Application\Entity\Db\WfEtape;
+use Application\Provider\Privileges;
+use Intervenant\Entity\Db\Intervenant;
+use Laminas\ServiceManager\Factory\InvokableFactory;
 use Referentiel\Controller\FonctionReferentielController;
 use Referentiel\Controller\ServiceReferentielController;
-use Application\Provider\Privilege\Privileges;
-use Laminas\ServiceManager\Factory\InvokableFactory;
-use UnicaenPrivilege\Assertion\AssertionFactory;
-use UnicaenPrivilege\Guard\PrivilegeController;
+use Referentiel\Entity\Db\FonctionReferentiel;
+use Referentiel\Entity\Db\ServiceReferentiel;
+use Referentiel\Entity\Db\VolumeHoraireReferentiel;
+use Workflow\Entity\Db\Validation;
 
 
 return [
@@ -21,6 +23,7 @@ return [
             'child_routes'  => [
                 'saisie' => [
                     'route'         => '/saisie[/:fonctionReferentiel]',
+                    'controller'    => FonctionReferentielController::class,
                     'action'        => 'saisie',
                     'may_terminate' => true,
                     'constraints'   => [
@@ -29,6 +32,7 @@ return [
                 ],
                 'delete' => [
                     'route'         => '/delete/:fonctionReferentiel',
+                    'controller'    => FonctionReferentielController::class,
                     'action'        => 'delete',
                     'may_terminate' => true,
                     'constraints'   => [
@@ -62,19 +66,21 @@ return [
                     'child_routes' => [
                         'referentiel' => [
                             'route'         => '/referentiel',
-                            'controller'    => ServiceReferentielController::class,
                             'may_terminate' => false,
                             'child_routes'  => [
                                 'prevu'     => [
                                     'route'  => '/prevu',
+                                    'controller'    => ServiceReferentielController::class,
                                     'action' => 'validation-prevu',
                                 ],
                                 'realise'   => [
                                     'route'  => '/realise',
+                                    'controller'    => ServiceReferentielController::class,
                                     'action' => 'validation-realise',
                                 ],
                                 'valider'   => [
                                     'route'       => '/valider/:typeVolumeHoraire/:structure',
+                                    'controller'    => ServiceReferentielController::class,
                                     'action'      => 'valider',
                                     'constraints' => [
                                         'typeVolumeHoraire' => '[0-9]*',
@@ -83,6 +89,7 @@ return [
                                 ],
                                 'devalider' => [
                                     'route'       => '/devalider/:validation',
+                                    'controller'    => ServiceReferentielController::class,
                                     'action'      => 'devalider',
                                     'constraints' => [
                                         'validation' => '[0-9]*',
@@ -97,32 +104,31 @@ return [
 
         'referentiel' => [
             'route'         => '/referentiel',
-            'controller'    => ServiceReferentielController::class,
             'may_terminate' => false,
             'child_routes'  => [
                 'saisie'                   => [
                     'route'       => '/saisie[/:id]',
+                    'controller'    => ServiceReferentielController::class,
                     'action'      => 'saisie',
-                    'constraints' => [
-                        'id' => '[0-9]*',
-                    ],
-                ],
-                'volumes-horaires-refresh' => [
-                    'route'       => '/volumes-horaires-refresh[/:id]',
-                    'action'      => 'volumes-horaires-refresh',
                     'constraints' => [
                         'id' => '[0-9]*',
                     ],
                 ],
                 'rafraichir-ligne'         => [
                     'route'       => '/rafraichir-ligne/:serviceReferentiel',
+                    'controller'    => ServiceReferentielController::class,
                     'action'      => 'rafraichir-ligne',
                     'constraints' => [
                         'serviceReferentiel' => '[0-9]*',
                     ],
+                    'privileges' => [
+                        Privileges::REFERENTIEL_PREVU_EDITION,
+                        Privileges::REFERENTIEL_REALISE_EDITION,
+                    ],
                 ],
                 'suppression'              => [
                     'route'       => '/suppression/:id',
+                    'controller'    => ServiceReferentielController::class,
                     'action'      => 'suppression',
                     'constraints' => [
                         'id' => '[0-9]*',
@@ -147,24 +153,12 @@ return [
                     'label'               => "Validation du référentiel prévisionnel",
                     'title'               => "Validation du référentiel prévisionnel de l'intervenant",
                     'route'               => 'intervenant/validation/referentiel/prevu',
-                    'paramsInject'        => [
-                        'intervenant',
-                    ],
-                    'workflow-etape-code' => WfEtape::CODE_REFERENTIEL_VALIDATION,
-                    'withtarget'          => true,
-                    'visible'             => Assertion\ReferentielAssertion::class,
                     'order'               => 9,
                 ],
                 'validation-referentiel-realise' => [
                     'label'               => "Validation du référentiel réalisé",
                     'title'               => "Validation du référentiel réalisé de l'intervenant",
                     'route'               => 'intervenant/validation/referentiel/realise',
-                    'paramsInject'        => [
-                        'intervenant',
-                    ],
-                    'workflow-etape-code' => WfEtape::CODE_REFERENTIEL_VALIDATION_REALISE,
-                    'withtarget'          => true,
-                    'visible'             => Assertion\ReferentielAssertion::class,
                     'order'               => 15,
                 ],
             ],
@@ -178,7 +172,6 @@ return [
                         'fonction-referentiel' => [
                             'label'    => 'Référentiel fonctions',
                             'route'    => 'fonction-referentiel',
-                            'resource' => PrivilegeController::getResourceId(FonctionReferentielController::class, 'index'),
                             'order'    => 70,
                             'color'    => '#BBCF55',
                         ],
@@ -197,7 +190,7 @@ return [
                 Privileges::REFERENTIEL_REALISE_EDITION,
                 Privileges::MOTIF_NON_PAIEMENT_VISUALISATION,
             ],
-            'resources'  => ['ServiceReferentiel', 'Intervenant'],
+            'resources'  => [ServiceReferentiel::class, Intervenant::class],
             'assertion'  => Assertion\ReferentielAssertion::class,
         ],
         [
@@ -207,17 +200,17 @@ return [
                 Privileges::REFERENTIEL_PREVU_AUTOVALIDATION,
                 Privileges::REFERENTIEL_REALISE_AUTOVALIDATION,
             ],
-            'resources'  => ['ServiceReferentiel', 'VolumeHoraireReferentiel', 'Validation'],
+            'resources'  => [ServiceReferentiel::class, VolumeHoraireReferentiel::class, Validation::class],
             'assertion'  => Assertion\ReferentielAssertion::class,
         ],
         [
             'privileges' => Privileges::REFERENTIEL_DEVALIDATION,
-            'resources'  => 'Validation',
+            'resources'  => Validation::class,
             'assertion'  => Assertion\ReferentielAssertion::class,
         ],
         [
             'privileges' => Privileges::REFERENTIEL_ADMIN_EDITION,
-            'resources'  => 'FonctionReferentiel',
+            'resources'  => FonctionReferentiel::class,
             'assertion'  => Assertion\ReferentielAssertion::class,
         ],
     ],
@@ -251,7 +244,7 @@ return [
         ],
         [
             'controller' => ServiceReferentielController::class,
-            'action'     => ['saisie', 'suppression', 'rafraichir-ligne', 'transfert-executer'],
+            'action'     => ['saisie', 'suppression', 'transfert-executer'],
             'privileges' => [
                 Privileges::REFERENTIEL_PREVU_EDITION,
                 Privileges::REFERENTIEL_REALISE_EDITION,
@@ -314,7 +307,6 @@ return [
         Service\VolumeHoraireReferentielService::class  => InvokableFactory::class,
         Processus\ServiceReferentielProcessus::class    => InvokableFactory::class,
         Processus\ValidationReferentielProcessus::class => InvokableFactory::class,
-        Assertion\ReferentielAssertion::class           => AssertionFactory::class,
     ],
 
     'forms' => [

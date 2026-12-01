@@ -157,6 +157,7 @@ class DiagnosticFeuilleDeRouteService
             'structures' => [],
             'conditions' => [],
             'alerte'     => null,
+            'lectureSeule' => $enregistree?->isLectureSeule() ?? false,
         ];
 
         // 1. L'étape est-elle prévue pour cet intervenant ?
@@ -241,13 +242,18 @@ class DiagnosticFeuilleDeRouteService
             }
         }
 
-        // Une étape commencée reste accessible même si une condition n'est plus remplie (FeuilleDeRouteEtape::isAllowed())
+        // Une étape commencée reste consultable même si une condition n'est plus remplie (FeuilleDeRouteEtape::isAllowed()),
+        // mais en lecture seule lorsqu'elle n'est plus atteignable (FeuilleDeRouteEtape::isLectureSeule())
         if ($bloquantes && in_array($ligne['etat'], [self::ETAT_FRANCHIE, self::ETAT_EN_COURS])) {
             $plusieurs = count(array_unique($bloquantes)) > 1;
             $ligne['alerte'] = 'Étape déjà réalisée alors que ' . ($plusieurs ? 'les conditions sur ' : 'la condition sur ')
                 . implode(', ', array_map(fn($e) => "« $e »", array_unique($bloquantes)))
                 . ($plusieurs ? ' ne sont pas remplies' : ' n\'est pas remplie') . ' aujourd\'hui : '
-                . 'elle a pu être saisie avant un changement de paramétrage ou de données. Elle reste accessible car commencée.';
+                . 'elle a pu être saisie avant un changement de paramétrage ou de données. '
+                . ($ligne['lectureSeule']
+                    ? 'Elle est consultable en lecture seule : aucune modification n\'est possible tant que '
+                    . ($plusieurs ? 'ces conditions ne sont pas remplies.' : 'cette condition n\'est pas remplie.')
+                    : 'Elle reste modifiable dans les composantes où ses conditions sont remplies.');
         }
 
         // 5. Visibilité pour l'utilisateur connecté
@@ -477,7 +483,7 @@ class DiagnosticFeuilleDeRouteService
             '',
         ];
         foreach ($d['etapes'] as $e) {
-            $lignes[] = sprintf('%02d. [%s] %s%s', $e['ordre'], mb_strtoupper($e['etatLibelle']), $e['libelle'], $e['courante'] ? '  ← étape en cours' : '');
+            $lignes[] = sprintf('%02d. [%s]%s %s%s', $e['ordre'], mb_strtoupper($e['etatLibelle']), $e['lectureSeule'] ? ' [LECTURE SEULE]' : '', $e['libelle'], $e['courante'] ? '  ← étape en cours' : '');
             $lignes[] = '    ' . $e['resume'];
             if ($e['alerte']) {
                 $lignes[] = '    /!\\ ' . $e['alerte'];

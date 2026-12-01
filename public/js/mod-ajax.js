@@ -75,6 +75,13 @@ $.widget("unicaen.modAjax", {
         that.element[0].addEventListener('hidden.bs.modal', () => {
             that.hide(true);
         });
+
+        that.getModalElement()[0].addEventListener('hidden.bs.modal', () => {
+            if (that.options.forced && that.options.url) {
+                that.contentDiv.empty();
+                that.ajaxLoaded = false;
+            }
+        });
     },
 
 
@@ -153,7 +160,7 @@ $.widget("unicaen.modAjax", {
             url: that.options.url,
             success: (response) => {
                 that.setContent(response);
-
+                // WidgetInitializer.use('tab-ajax');
                 var first_input = that.contentDiv.find('input[type=text]:visible:enabled:first, textarea:visible:enabled:first, select:visible:enabled:first')[0];
                 if (first_input != undefined) {
                     first_input.focus();

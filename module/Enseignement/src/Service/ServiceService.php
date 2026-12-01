@@ -416,7 +416,7 @@ class ServiceService extends AbstractEntityService
                 }
 
                 if (!empty($o['heures'])) {
-                    $newService = $this->getBy($intervenant, $newElement, $service->getEtablissement());
+                    $newService = $this->getBy($intervenant, $newElement, $service->getEtablissement(), $service->getDescription());
                     if ($newService) {
                         $newService->setTypeVolumeHoraire($tvhPrevu);
                     }
@@ -861,7 +861,7 @@ class ServiceService extends AbstractEntityService
 
     public function canTransferPrevusToRealise(Service $service): bool
     {
-        $role = $this->getServiceContext()->getSelectedIdentityRole();
+        $role = $this->getServiceContext()->getIntervenant();
         $roleStructure = $role ? $role->getStructure() : null;
         $serviceStructure = $service->getElementPedagogique() ? $service->getElementPedagogique()->getStructure() : null;
         $intervenant = $service->getIntervenant();

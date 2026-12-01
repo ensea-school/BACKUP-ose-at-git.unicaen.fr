@@ -164,11 +164,21 @@ return [
                 ],
                 'transfert-donnees'      => [
                     'route'  => '/transfert-donnees',
+                    'controller' => EnseignementController::class,
                     'action' => 'transfert-donnees',
+                    'privileges'  => [
+                        Privileges::ENSEIGNEMENT_PREVU_EDITION,
+                        Privileges::ENSEIGNEMENT_REALISE_EDITION,
+                    ],
                 ],
                 'transfert-executer'     => [
                     'route'  => '/transfert-executer',
+                    'controller' => EnseignementController::class,
                     'action' => 'transfert-executer',
+                    'privileges'  => [
+                        Privileges::ENSEIGNEMENT_PREVU_EDITION,
+                        Privileges::ENSEIGNEMENT_REALISE_EDITION,
+                    ],
                 ],
             ],
         ],

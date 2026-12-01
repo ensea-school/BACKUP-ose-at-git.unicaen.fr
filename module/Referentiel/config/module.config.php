@@ -136,10 +136,12 @@ return [
                 ],
                 'transfert-donnees'        => [
                     'route'  => '/transfert-donnees',
+                    'controller'    => ServiceReferentielController::class,
                     'action' => 'transfert-donnees',
                 ],
                 'transfert-executer'       => [
                     'route'  => '/transfert-executer',
+                    'controller'    => ServiceReferentielController::class,
                     'action' => 'transfert-executer',
                 ],
             ],

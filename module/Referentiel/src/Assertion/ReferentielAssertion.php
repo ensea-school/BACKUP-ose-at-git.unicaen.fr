@@ -163,6 +163,10 @@ class ReferentielAssertion extends AbstractAssertion
                 return true;
             case ServiceReferentielController::class . '.constatation':
                 return true;
+            case ServiceReferentielController::class . '.transfertDonnees':
+                return true;
+            case ServiceReferentielController::class . '.transfertExecuter':
+                return true;
             case ServiceReferentielController::class . '.validationPrevu':
                 return $this->asserts([
                                           $this->authorize->isAllowedPrivilege(Privileges::REFERENTIEL_PREVU_VISUALISATION),
@@ -179,7 +183,6 @@ class ReferentielAssertion extends AbstractAssertion
                                               $intervenant
                                           ),
                                       ]);
-
         }
 
         throw new UnAuthorizedException('Action de contrôleur ' . $controller . ':' . $action . ' non traitée');

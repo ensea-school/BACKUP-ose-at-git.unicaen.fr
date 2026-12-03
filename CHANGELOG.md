@@ -75,7 +75,7 @@ OSE [24.22]
 * Données personnelles : meilleure gestion de la date de situation matrimoniale (y compris pour l'export SIHAM)
 * Plafonds : correction de la fenêtre de gestion des structures et agrandissement du champ « Heures ou euros » (#68561)
 * Notes : l'envoi de mail ne plante plus lorsqu'une adresse mail est vide
-
+* Correction du chargement des modales d'administration de structures (#60320)
 
 ## Notes de mise à jour
 

@@ -54,6 +54,7 @@ OSE [24.20]
 
 * Nouveau privilège « Visualisation des données essentielles » (Intervenant), permettant de contrôler l'affichage du code et du numéro personnel (code RH) de l'intervenant (#68426)
 * Nouvelle fenêtre de report des enseignements et du référentiel (année précédente vers prévisionnel, prévisionnel vers réalisé) permettant de sélectionner les lignes à reporter (#47608)
+* Ajout de la possibilité de renseigner plusieurs adresses e-mail pour l’envoi de mails depuis la rubrique « Notes » (#68640)
 
 ## Améliorations
 

@@ -69,6 +69,8 @@ OSE [24.22]
 
 :warning: Attention, cette version nécessite une montée en version de votre version de PHP en 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
 
+Si ose update échoue avec Class "Doctrine\Common\Cache\FilesystemCache" not found, videz le répertoire cache/ de OSE manuellement puis relancez ./bin/ose update-bdd.
+
 
 # OSE 24.21 (29/10/26)
 

@@ -11,6 +11,7 @@ echo $this->form()->openTag($form);
 
 echo $this->formControlGroup($form->get('from'));
 echo $this->formControlGroup($form->get('to'));
+$form->get('copy')->setAttribute('info_icon', 'Pour plusieurs adresses, séparez-les par des points-virgules (;).');
 echo $this->formControlGroup($form->get('copy'));
 echo $this->formControlGroup($form->get('subject'));
 echo $this->formControlGroup($form->get('content'));
@@ -20,6 +21,12 @@ echo $this->formElement($form->get('security'));
 echo $this->form()->closeTag();
 
 ?>
+
+<style>
+    #mailer-intervenant .icon-information {
+        cursor: help;
+    }
+</style>
 
 <script type="text/javascript">
     $(function () {

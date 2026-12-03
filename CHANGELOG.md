@@ -63,14 +63,25 @@ OSE [24.22]
 * Un service hors établissement ne peut plus être saisi pour un intervenant sans structure d'affectation : il n'était pas enregistré, sans aucun message. Un message remplace désormais le bouton d'enregistrement (#68195)
 * Controle de la cohérence des dates a la création d'une offre d'emploi. (#68322)
 * Ajout du créateur et de la date de création dans la fiche de l'intervenant. (#68561)
+* Amélioration des performances de l'affichage des demandes de mise en paiement (#68439)
 
+## Corrections
+
+* Contrats : le taux de rémunération du statut est désormais utilisé (au lieu du taux par défaut) pour les projets de contrat créés depuis les volumes horaires
+* Un intervenant qui n'a que des primes voit quand même son total HETD
+* Offres d'emploi : le dépassement de plafond lors d'une candidature est correctement géré, et le message « enregistrement effectué » n'est plus affiché dans ce cas
+* Offres d'emploi : le formulaire applique de nouveau les contrôles standards en plus du contrôle sur les dates de mission
+* Un statut sans mission ne permet plus de postuler à des offres d'emploi
+* Données personnelles : meilleure gestion de la date de situation matrimoniale (y compris pour l'export SIHAM)
+* Plafonds : correction de la fenêtre de gestion des structures et agrandissement du champ « Heures ou euros » (#68561)
+* Notes : l'envoi de mail ne plante plus lorsqu'une adresse mail est vide
+* Correction du chargement des modales d'administration de structures (#60320)
 
 ## Notes de mise à jour
 
 :warning: Attention, cette version nécessite une montée en version de votre version de PHP en 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
 
 Si ose update échoue avec Class "Doctrine\Common\Cache\FilesystemCache" not found, videz le répertoire cache/ de OSE manuellement puis relancez ./bin/ose update-bdd.
-
 
 # OSE 24.21 (29/10/26)
 

@@ -26,12 +26,23 @@ echo $this->form()->closeTag();
         var selector = "textarea#<?= $form->get('content')->getAttribute('id') ?>";
         var form = $("form#<?= $form->getAttribute('id') ?>");
         var message = "Êtes-vous sûr(e) de vouloir envoyer ce message à l'intervenant ?";
+        var copyFormatError = $('<div class="alert alert-danger" role="alert" style="display:none"></div>')
+            .prependTo(form);
 
 
         installEditor(selector, form);
 
-        //  avant de POSTer
+        //  avant le POST verification de la construction des adresse mail
         form.submit(function (e) {
+            var copy = form.find('[name="copy"]').val();
+            if (copy.includes(',') || copy.includes('/')) {
+                e.preventDefault();
+                e.stopPropagation();
+                copyFormatError.text('Format incorrect : séparez les adresses par des points-virgules (;).').show();
+                return;
+            }
+            copyFormatError.hide();
+
             if (!confirm(message)) {
                 e.preventDefault();
                 e.stopPropagation();

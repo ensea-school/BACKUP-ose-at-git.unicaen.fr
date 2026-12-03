@@ -1,6 +1,6 @@
 # Version stable
 
-OSE [24.20]
+OSE [24.22]
 
 
 # OSE 25 (à venir)
@@ -21,6 +21,8 @@ OSE [24.20]
 
 * Optimisation générale de l'application
 
+* Champs autres : les disciplines et les statuts disposent désormais de 5 champs "autres" (AUTRE_1 à AUTRE_5), sur le même modèle que les intervenants, étapes, éléments pédagogiques, types de formation, fonctions référentielles, motifs de modification de service dû et structures
+
 ## Améliorations
 
 * La tolérance de dépassement de plafond est passée de 0,05 à 0,02 (#55890)
@@ -31,19 +33,57 @@ OSE [24.20]
 * Ajout d'une exception dans le validateur de numéro insee des données personnelles pour simplifier le contrôle de la donnée dans le cas d'un département de naissance "Polynésie Française" (#63903).
 * Le blocage se fait correctement pour les plafonds de périmètre volume horaire (#62434)
 * Le blocage se fait de nouveau correctement pour les plafonds de périmètre intervenant (#63728)
+* Validation des enseignements : un bloc "à valider" n'apparaît plus pour des heures qui s'annulent après une dévalidation
 
 ## Notes de mise à jour
 
 * :warning: **Attention** : Le workflow a été réinitialisé, vous devrez le réadpter à vos besoins (Administration/Workflow).
 
-* Compatible avec les versions 8.2, 8.3 et 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
+* :warning: Les colonnes `CODES_CORRESP_1` à `CODES_CORRESP_4` des tables `DISCIPLINE` et `STATUT` sont renommées en `AUTRE_1` à `AUTRE_4` (une colonne `AUTRE_5` est ajoutée). Les données et les libellés paramétrés sont conservés par la mise à jour, mais **vos requêtes personnalisées** qui y font référence (vues source d'import `SRC_*`, `MV_INTERVENANT`, états de sortie, extractions...) doivent être adaptées.
+
+* Compatible avec les versions 8.3 et 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
 
 * Pensez à installer l'extention php calendar si ce n'est pas déjà le cas.
 
 * La clé de configuration export-rh/exclude-statut-ose est obsolète, merci de la supprimer UNE FOIS passé en V25.
 
 ---
-# OSE 24.21 (à venir)
+# OSE 24.22 (03/12/2026)
+
+## Nouveautés
+
+* Nouveau privilège « Visualisation des données essentielles » (Intervenant), permettant de contrôler l'affichage du code et du numéro personnel (code RH) de l'intervenant (#68426)
+* Nouvelle fenêtre de report des enseignements et du référentiel (année précédente vers prévisionnel, prévisionnel vers réalisé) permettant de sélectionner les lignes à reporter (#47608)
+* Ajout de la possibilité de renseigner plusieurs adresses e-mail pour l’envoi de mails depuis la rubrique « Notes », les emails en "copie" passent maintenant en "copie caché" (#68640)
+
+## Améliorations
+
+* Permettre des exports RH pour un intervenant sur les années passées (#68325)
+* Correction pour que la modal de modification d'une ligne de service se ferme après l'enregistrement (#68263)
+* Un service hors établissement ne peut plus être saisi pour un intervenant sans structure d'affectation : il n'était pas enregistré, sans aucun message. Un message remplace désormais le bouton d'enregistrement (#68195)
+* Controle de la cohérence des dates a la création d'une offre d'emploi. (#68322)
+* Ajout du créateur et de la date de création dans la fiche de l'intervenant. (#68561)
+* Amélioration des performances de l'affichage des demandes de mise en paiement (#68439)
+
+## Corrections
+
+* Contrats : le taux de rémunération du statut est désormais utilisé (au lieu du taux par défaut) pour les projets de contrat créés depuis les volumes horaires
+* Un intervenant qui n'a que des primes voit quand même son total HETD
+* Offres d'emploi : le dépassement de plafond lors d'une candidature est correctement géré, et le message « enregistrement effectué » n'est plus affiché dans ce cas
+* Offres d'emploi : le formulaire applique de nouveau les contrôles standards en plus du contrôle sur les dates de mission
+* Un statut sans mission ne permet plus de postuler à des offres d'emploi
+* Données personnelles : meilleure gestion de la date de situation matrimoniale (y compris pour l'export SIHAM)
+* Plafonds : correction de la fenêtre de gestion des structures et agrandissement du champ « Heures ou euros » (#68561)
+* Notes : l'envoi de mail ne plante plus lorsqu'une adresse mail est vide
+* Correction du chargement des modales d'administration de structures (#60320)
+
+## Notes de mise à jour
+
+:warning: Attention, cette version nécessite une montée en version de votre version de PHP en 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
+
+Si ose update échoue avec Class "Doctrine\Common\Cache\FilesystemCache" not found, videz le répertoire cache/ de OSE manuellement puis relancez ./bin/ose update-bdd.
+
+# OSE 24.21 (29/10/26)
 
 ## Nouveautés
 * Nouvelle formule de l'ENSEA (#66961)
@@ -54,6 +94,7 @@ OSE [24.20]
 * Les jauges de plafonds apparaissent dès la saisie de la première ligne de service, sans avoir à recharger la page
 * La fenêtre de modification d'une ligne de service se ferme de nouveau après l'enregistrement dans les services réalisés
 * Le connecteur OSE-Pégase est disponible en version **1.0.6**. Pensez à adapter votre vue `SRC_ETAPE` à partir du fichier fourni par le connecteur pour le domaine fonctionnel.
+* Correction de l'affichage des formations mutualisées dans le détail d'un élément pédagogique (#68321)
 
 
 # OSE 24.20 (12/10/26)

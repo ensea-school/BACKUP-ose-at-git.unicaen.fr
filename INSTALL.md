@@ -78,7 +78,7 @@ Dépendances requises :
 * git
 * wget
 * Apache 2 avec le module de réécriture d'URL (*rewrite*) activé
-* PHP 8.3 avec les modules suivants :
+* PHP 8.4 avec les modules suivants :
     * cli
     * curl
     * intl
@@ -92,7 +92,19 @@ Dépendances requises :
     * bcmath
     * gd
     * soap
-    * OCI8 (version 3.3.0 / pilote pour Oracle).
+    * OCI8 (version 3.4.x / pilote pour Oracle).
+
+OCI8 n'est pas fourni avec PHP : c'est une extension PECL à compiler pour chaque version mineure de PHP
+(une extension compilée pour PHP 8.3 ne se charge pas en 8.4). Il faut au préalable installer l'Oracle Instant Client
+(paquets *Basic* et *SDK*, versions 19c, 21c ou 23ai) ainsi que `libaio`, puis :
+
+```bash
+apt install php8.4-dev build-essential
+echo "instantclient,/opt/oracle/instantclient_21_x" | pecl install oci8-3.4.1
+```
+
+Activez ensuite l'extension (`extension=oci8.so`) pour PHP CLI et PHP-FPM/Apache, redémarrez le serveur web et
+vérifiez avec `php --ri oci8`.
 
 Le mode installation de OSE liste toutes les dépendances nécessaires et teste leur présence sur votre serveur.
 

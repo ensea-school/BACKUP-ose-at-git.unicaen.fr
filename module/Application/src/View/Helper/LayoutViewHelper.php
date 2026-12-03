@@ -194,6 +194,33 @@ class LayoutViewHelper extends AbstractHtmlElement
 
 
 
+    /**
+     * Étapes de saisie de la page courante en lecture seule : visibles car des données ont déjà été saisies,
+     * mais toutes les contraintes du workflow ne sont pas remplies.
+     *
+     * @return array [['libelle' => string, 'raisons' => string[]], ...]
+     */
+    public function lectureSeuleData(): array
+    {
+        $route = $this->router->getCurrentRoute()?->getName();
+        if (!$route || !($intervenant = $this->getMenuIntervenant())) {
+            return [];
+        }
+
+        $data = [];
+        $etapes = $this->workflowService->getFeuilleDeRoute($intervenant)->getEtapesLectureSeulePourRoute($route);
+        foreach ($etapes as $fdre) {
+            $data[] = [
+                'libelle' => $fdre->libelle,
+                'raisons' => $fdre->whyNonAtteignable,
+            ];
+        }
+
+        return $data;
+    }
+
+
+
     private function getMenuIntervenant(): ?Intervenant
     {
         if ($intervenant = $this->getServiceContext()->getIntervenant()) {

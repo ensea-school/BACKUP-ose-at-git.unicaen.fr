@@ -33,16 +33,25 @@ class IntervenantDossierAssertion extends AbstractAssertion
         switch ($controller) {
             case IntervenantDossierController::class:
                 switch ($action) {
+                    // Consultation : possible même si l'étape est en lecture seule
                     case 'index':
+                    case 'differences':
+                        return $this->assertEtapeAtteignable($intervenant);
+
+                    // Actions : l'étape concernée doit être modifiable (contraintes du workflow remplies)
                     case 'valider':
-                    case 'validerComplementaire':
                     case 'devalider':
+                        return $this->assertEtapeAtteignable($intervenant)
+                            && $this->assertEtapeEditable($intervenant, WorkflowEtape::DONNEES_PERSO_VALIDATION);
+                    case 'validerComplementaire':
                     case 'devaliderComplementaire':
+                        return $this->assertEtapeAtteignable($intervenant)
+                            && $this->assertEtapeEditable($intervenant, WorkflowEtape::DONNEES_PERSO_COMPL_VALIDATION);
                     case 'supprimer':
                     case 'purgerDifferences':
-                    case 'differences':
                     case 'changeStatutDossier':
-                        return $this->assertEtapeAtteignable($intervenant);
+                        return $this->assertEtapeAtteignable($intervenant)
+                            && $this->assertEtapeEditable($intervenant, WorkflowEtape::DONNEES_PERSO_SAISIE);
                 }
         }
 
@@ -87,21 +96,28 @@ class IntervenantDossierAssertion extends AbstractAssertion
             case $entity instanceof IntervenantDossier:
                 switch ($privilege) {
                     case Privileges::DOSSIER_VALIDATION:
-                        return $this->assertCanValidate($entity);
+                        return $this->assertCanValidate($entity)
+                            && $this->assertEtapeEditable($entity->getIntervenant(), WorkflowEtape::DONNEES_PERSO_VALIDATION);
                     case Privileges::DOSSIER_VALIDATION_COMP:
-                        return $this->assertCanValidateComplementaire($entity);
+                        return $this->assertCanValidateComplementaire($entity)
+                            && $this->assertEtapeEditable($entity->getIntervenant(), WorkflowEtape::DONNEES_PERSO_COMPL_VALIDATION);
                     case Privileges::DOSSIER_DEVALIDATION:
-                        return $this->assertCanDevalidate($entity);
+                        return $this->assertCanDevalidate($entity)
+                            && $this->assertEtapeEditable($entity->getIntervenant(), WorkflowEtape::DONNEES_PERSO_VALIDATION);
                     case Privileges::DOSSIER_DEVALIDATION_COMP:
-                        return $this->assertCanDevalidateComplementaire($entity);
+                        return $this->assertCanDevalidateComplementaire($entity)
+                            && $this->assertEtapeEditable($entity->getIntervenant(), WorkflowEtape::DONNEES_PERSO_COMPL_VALIDATION);
                     case Privileges::DOSSIER_SUPPRESSION:
-                        return $this->assertCanSupprime($entity);
+                        return $this->assertCanSupprime($entity)
+                            && $this->assertEtapeEditable($entity->getIntervenant(), WorkflowEtape::DONNEES_PERSO_SAISIE);
                     case Privileges::DOSSIER_EDITION:
-                        return $this->assertDossierEdition($entity);//DOSSIER_VISUALISATION_COMP
+                        return $this->assertDossierEdition($entity)
+                            && $this->assertEtapeEditable($entity->getIntervenant(), WorkflowEtape::DONNEES_PERSO_SAISIE);
                     case Privileges::DOSSIER_VISUALISATION_COMP:
                         return $this->assertDossierComplementaireVisualisation($entity);//DOSSIER_VISUALISATION_COMP
                     case Privileges::DOSSIER_EDITION_COMP:
-                        return $this->assertDossierComplementaireEdition($entity);
+                        return $this->assertDossierComplementaireEdition($entity)
+                            && $this->assertEtapeEditable($entity->getIntervenant(), WorkflowEtape::DONNEES_PERSO_COMPL_SAISIE);
                     case Privileges::DOSSIER_IDENTITE_EDITION:
                         return $this->assertEditIdentite($entity);
                     case Privileges::DOSSIER_IDENTITE_VISUALISATION:
@@ -525,7 +541,32 @@ class IntervenantDossierAssertion extends AbstractAssertion
             return false;
         }
 
+        // Aucune modification si l'étape de saisie correspondante est en lecture seule
+        if ($step == 1) {
+            return $this->assertEtapeEditable($intervenantDossier->getIntervenant(), WorkflowEtape::DONNEES_PERSO_SAISIE);
+        }
+        if ($step == 2) {
+            return $this->assertEtapeEditable($intervenantDossier->getIntervenant(), WorkflowEtape::DONNEES_PERSO_COMPL_SAISIE);
+        }
+
         return true;
+    }
+
+
+
+    /**
+     * Les actions de l'étape sont autorisées : toutes les contraintes du workflow sont remplies
+     * (sinon l'étape est en lecture seule). Étape absente du workflow de l'intervenant : pas de contrainte.
+     */
+    protected function assertEtapeEditable(?Intervenant $intervenant, string $etape): bool
+    {
+        if (!$intervenant) {
+            return false;
+        }
+
+        $fdre = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)->get($etape);
+
+        return $fdre ? $fdre->isEditable() : true;
     }
 
 }

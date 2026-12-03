@@ -5,6 +5,7 @@ namespace Workflow\Model;
 
 use Unicaen\Framework\Application\Application;
 use Unicaen\Framework\Authorize\Authorize;
+use Unicaen\Framework\Authorize\GuardProvider;
 use Unicaen\Framework\Router\Router;
 use Workflow\Entity\Db\WorkflowEtape;
 use Workflow\Service\WorkflowService;
@@ -80,9 +81,37 @@ class FeuilleDeRouteEtape
 
 
 
+    /**
+     * L'étape est accessible (consultable) : atteignable, ou des données ont déjà été saisies
+     */
     public function isAllowed(): bool
     {
         return $this->atteignable || $this->realisation > 0;
+    }
+
+
+
+    /**
+     * Les actions (ajout, modification...) de l'étape sont autorisées : toutes les contraintes du workflow sont remplies
+     */
+    public function isEditable(): bool
+    {
+        return $this->atteignable;
+    }
+
+
+
+    /**
+     * L'étape n'est consultable que parce que des données ont déjà été saisies,
+     * alors que toutes les contraintes du workflow ne sont pas remplies.
+     *
+     * Ne concerne que les étapes de saisie (cf. FeuilleDeRoute::ETAPES_LECTURE_SEULE)
+     */
+    public function isLectureSeule(): bool
+    {
+        return in_array($this->getCode(), FeuilleDeRoute::ETAPES_LECTURE_SEULE, true)
+            && $this->isAllowed()
+            && !$this->isEditable();
     }
 
 
@@ -102,6 +131,55 @@ class FeuilleDeRouteEtape
         return $this->authorize->isAllowedRoute($route, [
             'intervenant' => $this->feuilleDeRoute->getIntervenant(),
         ]);
+    }
+
+
+
+    /**
+     * L'étape est affichée dans la feuille de route, même si elle n'est pas encore accessible (grisée, non cliquable),
+     * pour que l'on connaisse les étapes à venir.
+     *
+     * Seuls les rôles et privilèges requis par la page de l'étape sont testés, pas l'assertion :
+     * celle-ci refuse l'accès tant que l'étape n'est pas atteignable, ce qui la masquerait.
+     */
+    public function isAffichable(): bool
+    {
+        $route = $this->workflowEtape->getRoute();
+        $context = $this->service->getServiceContext();
+        if ($context->getIntervenant() && !$context->getAffectation()) {
+            $route = $this->workflowEtape->getRouteIntervenant() ?: $route;
+        }
+
+        if (!$this->router->hasRoute($route)) {
+            return false;
+        }
+
+        $r          = $this->router->getRoute($route);
+        $controller = $r->getController();
+        if (!$controller) {
+            return false;
+        }
+
+        /** @var GuardProvider $guardProvider */
+        $guardProvider = Application::getInstance()->container()->get(GuardProvider::class);
+
+        $rules = array_filter([
+            $guardProvider->get($controller, $r->getAction()),
+            $guardProvider->get($controller),
+        ]);
+        if (empty($rules)) {
+            return false; // comme Authorize::isAllowedRoute : pas de règle => pas d'accès
+        }
+
+        foreach ($rules as $rule) {
+            $rule            = clone $rule;
+            $rule->assertion = null;
+            if (!$this->authorize->isAllowedRule($rule)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
 

@@ -19,6 +19,7 @@ use Plafond\Processus\PlafondProcessusAwareTrait;
 use Service\Service\TypeVolumeHoraireServiceAwareTrait;
 use UnicaenVue\View\Model\AxiosModel;
 use Workflow\Service\ValidationServiceAwareTrait;
+use Workflow\Entity\Db\WorkflowEtape;
 use Workflow\Service\WorkflowServiceAwareTrait;
 
 
@@ -55,7 +56,9 @@ class SaisieController extends AbstractController
         /* @var $intervenant Intervenant */
         $intervenant = $this->getEvent()->getParam('intervenant');
 
-        $canAddMission = $this->isAllowed(Privileges::getResourceId(Privileges::MISSION_EDITION));
+        $canAddMission = $this->isAllowed(Privileges::getResourceId(Privileges::MISSION_EDITION))
+            // Pas d'ajout si l'étape est en lecture seule (contraintes du workflow non remplies)
+            && ($this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)->get(WorkflowEtape::MISSION_SAISIE)?->isEditable() ?? false);
 
         $typeVolumeHoraire = $this->getServiceTypeVolumeHoraire()->getPrevu();
 

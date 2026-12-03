@@ -18,6 +18,20 @@ $pages = $layoutHelper->menuData();
                 <?php require __DIR__.'/menu.phtml'; ?>
             </div>
             <div id="content" class="col-xs-12 col-md-10">
+                <?php foreach ($layoutHelper->lectureSeuleData() as $lectureSeule): ?>
+                    <div class="alert alert-warning workflow-lecture-seule" role="alert">
+                        <i class="fas fa-lock"></i>
+                        L'étape <strong><?= $this->escapeHtml($lectureSeule['libelle']) ?></strong> est en lecture seule
+                        car toutes les contraintes du workflow ne sont pas remplies.
+                        <?php if (!empty($lectureSeule['raisons'])): ?>
+                            <ul class="mb-0">
+                                <?php foreach ($lectureSeule['raisons'] as $raison): ?>
+                                    <li><?= $raison ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
                 <?= $this->content; ?>
             </div>
         </div>

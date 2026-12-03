@@ -182,11 +182,12 @@ class EnseignementAssertion extends AbstractAssertion
             case EnseignementController::class . '.realise':
                 return $this->assertVisualisation($intervenant, TypeVolumeHoraire::CODE_REALISE);
 
+            // Pages de validation : consultables même en lecture seule
             case EnseignementController::class . '.validationPrevu':
-                return $this->assertValidation($intervenant, TypeVolumeHoraire::CODE_PREVU);
+                return $this->assertValidation($intervenant, TypeVolumeHoraire::CODE_PREVU, false);
 
             case EnseignementController::class . '.validationRealise':
-                return $this->assertValidation($intervenant, TypeVolumeHoraire::CODE_REALISE);
+                return $this->assertValidation($intervenant, TypeVolumeHoraire::CODE_REALISE, false);
 
             case VolumeHoraireController::class . '.saisie':
             case VolumeHoraireController::class . '.saisieCalendaire':
@@ -271,9 +272,9 @@ class EnseignementAssertion extends AbstractAssertion
         //Correction pour que le assert s'arrete dés qu'un test est false
         return match ($typeVolumeHoraireCode) {
             TypeVolumeHoraire::CODE_PREVU   => $statut->getServicePrevuEdition()
-                                               && $feuilleDeRoute->isAllowedPourStructure(WorkflowEtape::ENSEIGNEMENT_SAISIE, $structureService),
+                                               && $feuilleDeRoute->isEditablePourStructure(WorkflowEtape::ENSEIGNEMENT_SAISIE, $structureService),
             TypeVolumeHoraire::CODE_REALISE => $statut->getServiceRealiseEdition()
-                                               && $feuilleDeRoute->isAllowedPourStructure(WorkflowEtape::ENSEIGNEMENT_SAISIE_REALISE, $structureService)
+                                               && $feuilleDeRoute->isEditablePourStructure(WorkflowEtape::ENSEIGNEMENT_SAISIE_REALISE, $structureService)
                                                && $this->getAssertionService()->assertCloture($entite),
             default                         => false,
         };
@@ -412,7 +413,11 @@ class EnseignementAssertion extends AbstractAssertion
 
 
 
-    protected function assertValidation(Service|VolumeHoraire|Intervenant|Validation $entite, string $typeVolumeHoraireCode): bool
+    /**
+     * @param bool $action true : action de validation (l'étape doit être modifiable),
+     *                     false : simple consultation de la page de validation (l'étape peut être en lecture seule)
+     */
+    protected function assertValidation(Service|VolumeHoraire|Intervenant|Validation $entite, string $typeVolumeHoraireCode, bool $action = true): bool
     {
         // Structure concernée par la validation, pour contrôler le workflow sur cette structure précise
         $structureValidation = null;
@@ -441,14 +446,18 @@ class EnseignementAssertion extends AbstractAssertion
         $statut         = $entite->getStatut();
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($entite);
 
+        $etapeOk = fn(string $etape): bool => $action
+            ? $feuilleDeRoute->isEditablePourStructure($etape, $structureValidation)
+            : $feuilleDeRoute->isAllowedPourStructure($etape, $structureValidation);
+
         return match ($typeVolumeHoraireCode) {
             TypeVolumeHoraire::CODE_PREVU   => $this->asserts(
                 $statut->getServicePrevu(),
-                $feuilleDeRoute->isAllowedPourStructure(WorkflowEtape::ENSEIGNEMENT_VALIDATION, $structureValidation)
+                $etapeOk(WorkflowEtape::ENSEIGNEMENT_VALIDATION)
             ),
             TypeVolumeHoraire::CODE_REALISE => $this->asserts(
                 $statut->getServiceRealise(),
-                $feuilleDeRoute->isAllowedPourStructure(WorkflowEtape::ENSEIGNEMENT_VALIDATION_REALISE, $structureValidation)
+                $etapeOk(WorkflowEtape::ENSEIGNEMENT_VALIDATION_REALISE)
             ),
             default                         => false,
         };
@@ -472,7 +481,33 @@ class EnseignementAssertion extends AbstractAssertion
                                   $validation->getId(),
                                   //$this->assertValidation($validation->getIntervenant(), $validation->getStructure()),
                                   $this->getAssertionService()->assertStructure($validation->getStructure()),
+                                  $this->assertDevalidationWorkflow($validation),
                               ]);
+    }
+
+
+
+    /**
+     * Pas de dévalidation lorsque l'étape de validation est en lecture seule (contraintes du workflow non remplies)
+     */
+    protected function assertDevalidationWorkflow(Validation $validation): bool
+    {
+        $intervenant = $validation->getIntervenant();
+        if (!$intervenant) {
+            return true;
+        }
+
+        $typeVolumeHoraire = null;
+        foreach ($validation->getVolumeHoraire() as $volumeHoraire) {
+            $typeVolumeHoraire = $volumeHoraire->getTypeVolumeHoraire();
+            break;
+        }
+        if (!$typeVolumeHoraire) {
+            return true;
+        }
+
+        return $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)
+            ->isEditablePourStructure($typeVolumeHoraire->getWfEtapeEnseignementValidation(), $validation->getStructure());
     }
 
 }

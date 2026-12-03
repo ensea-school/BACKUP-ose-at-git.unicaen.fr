@@ -304,6 +304,9 @@ class DiagnosticFeuilleDeRouteService
                     $detail = empty($precs)
                         ? 'aucune donnée pour l\'étape requise ' . ($perimetre === 'dans la même composante' ? 'dans cette composante' : '')
                         : 'étape requise réalisée à ' . $this->pourc($objectif, $realisation) . ' %';
+                    if ($resultat['bloqueeEnAmont'] ?? false) {
+                        $detail .= ', mais elle-même bloquée par ses propres conditions : ce qui y a été fait n\'est pas pris en compte';
+                    }
 
                     $condition['structures'][] = ['libelle' => $libelle, 'ok' => $resultat['ok'], 'detail' => trim($detail)];
                     $resultat['ok'] ? $ok[] = $libelle : $ko[] = $strId ? $libelle . ' (' . trim($detail) . ')' : trim($detail);
@@ -328,7 +331,7 @@ class DiagnosticFeuilleDeRouteService
 
     /**
      * Visibilité de l'étape pour l'utilisateur connecté, comme dans la feuille de route
-     * (FeuilleDeRouteEtape::isVisible()).
+     * (FeuilleDeRouteEtape::isAffichable()).
      */
     private function visibilite(WorkflowEtape $etape, ?FeuilleDeRouteEtape $enregistree): array
     {
@@ -342,12 +345,12 @@ class DiagnosticFeuilleDeRouteService
             return ['visible' => false, 'texte' => "La page associée à l'étape (route « $route ») n'existe pas."];
         }
 
-        $visible = $enregistree ? $enregistree->isVisible() : true;
+        $visible = $enregistree ? $enregistree->isAffichable() : true;
 
         return [
             'visible' => $visible,
             'texte'   => $visible ? null
-                : "Le rôle n'a pas accès à la page associée à l'étape (privilège ou règle d'accès sur la route « $route »).",
+                : "Le rôle n'a pas le privilège d'accès à la page associée à l'étape (route « $route »).",
         ];
     }
 

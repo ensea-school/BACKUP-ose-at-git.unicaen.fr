@@ -48,7 +48,8 @@ class WorkflowController extends AbstractController
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant);
         $etapes         = array_values(array_filter(
                                            $feuilleDeRoute->getEtapes(),
-                                           static fn($etape) => $etape->isVisible(),
+                                           // Étapes futures non accessibles comprises : elles sont affichées grisées, non cliquables
+                                           static fn($etape) => $etape->isAffichable(),
                                        ));
 
         foreach ($etapes as $numero => $etape) {
@@ -61,6 +62,7 @@ class WorkflowController extends AbstractController
             'libelle',
             'url',
             'atteignable',
+            'lectureSeule',
             'whyNonAtteignable',
             'courante',
             'navigable',
@@ -71,6 +73,7 @@ class WorkflowController extends AbstractController
              [
                  'libelle',
                  'atteignable',
+                 'lectureSeule',
                  'whyNonAtteignable',
                  'courante',
                  'navigable',

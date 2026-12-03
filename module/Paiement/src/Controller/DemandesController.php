@@ -20,6 +20,7 @@ use Referentiel\Entity\Db\VolumeHoraireReferentiel;
 use UnicaenVue\View\Model\AxiosModel;
 use UnicaenVue\View\Model\VueModel;
 use Workflow\Entity\Db\Validation;
+use Workflow\Entity\Db\WorkflowEtape;
 use Workflow\Service\WorkflowServiceAwareTrait;
 
 
@@ -137,6 +138,14 @@ class DemandesController extends AbstractController
 
         $servicesAPayer = $this->getServiceDemandes()->getDemandeMiseEnPaiementResume($intervenant, $structureRole);
 
+        // Aucune demande ni suppression si l'étape est en lecture seule pour la composante (contraintes du workflow non remplies)
+        $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant);
+        foreach ((is_array($servicesAPayer) ? $servicesAPayer : []) as $code => $structureData) {
+            $structure = !empty($structureData['id']) ? $this->getServiceStructure()->get($structureData['id']) : null;
+
+            $servicesAPayer[$code]['canDemander'] = $feuilleDeRoute->isEditablePourStructure(WorkflowEtape::DEMANDE_MEP, $structure);
+        }
+
         return new AxiosModel($servicesAPayer);
     }
 
@@ -220,6 +229,11 @@ class DemandesController extends AbstractController
             $structure = $this->getServiceStructure()->get($dataStructure);
             foreach ($intervenantIds as $id) {
                 $intervenant = $this->getServiceIntervenant()->get($id);
+                // Pas de demande pour un intervenant dont l'étape est en lecture seule (contraintes du workflow non remplies)
+                if ($intervenant && !$this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)
+                        ->isEditablePourStructure(WorkflowEtape::DEMANDE_MEP, $structure)) {
+                    continue;
+                }
                 if ($intervenant) {
                     $this->getServiceDemandes()->demandesMisesEnPaiementIntervenant($intervenant, $structure);
                     $this->updateTableauxBord($intervenant);

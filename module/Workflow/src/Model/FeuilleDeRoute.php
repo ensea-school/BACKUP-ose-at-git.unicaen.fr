@@ -330,13 +330,99 @@ class FeuilleDeRoute
      */
     public function isAllowedPourStructure(string $etapeCode, ?Structure $structure): bool
     {
+        return $this->testPourStructure($etapeCode, $structure, fn(FeuilleDeRouteEtape $e) => $e->isAllowed());
+    }
+
+
+
+    /**
+     * Indique si les actions d'une étape sont autorisées pour une structure donnée
+     * (toutes les contraintes du workflow sont remplies, cf. FeuilleDeRouteEtape::isEditable).
+     *
+     * Même règle de résolution par structure que isAllowedPourStructure.
+     */
+    public function isEditablePourStructure(string $etapeCode, ?Structure $structure): bool
+    {
+        return $this->testPourStructure($etapeCode, $structure, fn(FeuilleDeRouteEtape $e) => $e->isEditable());
+    }
+
+
+
+    /**
+     * Étapes pour lesquelles toutes les actions (saisie, suppression, validation, dévalidation...) sont bloquées
+     * lorsque l'étape n'est visible que parce que des données existent déjà (lecture seule) :
+     * on ne peut que consulter l'existant.
+     *
+     * Une étape ne doit figurer ici que si ses assertions utilisent isEditable / isEditablePourStructure.
+     * Toutes les étapes du workflow sont aujourd'hui concernées (ordre du workflow par défaut).
+     */
+    public const ETAPES_LECTURE_SEULE = [
+        WorkflowEtape::CANDIDATURE_SAISIE,
+        WorkflowEtape::DONNEES_PERSO_SAISIE,
+        WorkflowEtape::PJ_SAISIE,
+        WorkflowEtape::DONNEES_PERSO_VALIDATION,
+        WorkflowEtape::PJ_VALIDATION,
+        WorkflowEtape::CANDIDATURE_VALIDATION,
+        WorkflowEtape::DONNEES_PERSO_COMPL_SAISIE,
+        WorkflowEtape::PJ_COMPL_SAISIE,
+        WorkflowEtape::DONNEES_PERSO_COMPL_VALIDATION,
+        WorkflowEtape::PJ_COMPL_VALIDATION,
+        WorkflowEtape::ENSEIGNEMENT_SAISIE,
+        WorkflowEtape::REFERENTIEL_SAISIE,
+        WorkflowEtape::MISSION_SAISIE,
+        WorkflowEtape::ENSEIGNEMENT_VALIDATION,
+        WorkflowEtape::REFERENTIEL_VALIDATION,
+        WorkflowEtape::MISSION_VALIDATION,
+        WorkflowEtape::CONSEIL_RESTREINT,
+        WorkflowEtape::CONSEIL_ACADEMIQUE,
+        WorkflowEtape::CONTRAT,
+        WorkflowEtape::EXPORT_RH,
+        WorkflowEtape::ENSEIGNEMENT_SAISIE_REALISE,
+        WorkflowEtape::REFERENTIEL_SAISIE_REALISE,
+        WorkflowEtape::MISSION_SAISIE_REALISE,
+        WorkflowEtape::CLOTURE_REALISE,
+        WorkflowEtape::ENSEIGNEMENT_VALIDATION_REALISE,
+        WorkflowEtape::REFERENTIEL_VALIDATION_REALISE,
+        WorkflowEtape::MISSION_VALIDATION_REALISE,
+        WorkflowEtape::MISSION_PRIME,
+        WorkflowEtape::DEMANDE_MEP,
+        WorkflowEtape::SAISIE_MEP,
+    ];
+
+
+
+    /**
+     * Retourne les étapes de saisie en lecture seule associées à une route
+     *
+     * @return FeuilleDeRouteEtape[]
+     */
+    public function getEtapesLectureSeulePourRoute(string $route): array
+    {
+        $etapes = [];
+        foreach ($this->getEtapes() as $code => $fdre) {
+            if (!$fdre->isLectureSeule()) {
+                continue;
+            }
+            $we = $fdre->workflowEtape;
+            if ($we->getRoute() === $route || $we->getRouteIntervenant() === $route) {
+                $etapes[$code] = $fdre;
+            }
+        }
+
+        return $etapes;
+    }
+
+
+
+    private function testPourStructure(string $etapeCode, ?Structure $structure, callable $test): bool
+    {
         $fdre = $this->get($etapeCode);
         if (!$fdre) {
             return false;
         }
 
         if (!$structure || empty($fdre->structures)) {
-            return $fdre->isAllowed();
+            return $test($fdre);
         }
 
         $trouvee = false;
@@ -349,14 +435,14 @@ class FeuilleDeRoute
 
             if ($concernee) {
                 $trouvee = true;
-                if ($fdres->isAllowed()) {
+                if ($test($fdres)) {
                     return true;
                 }
             }
         }
 
         // Structure inconnue du workflow pour cette étape : on s'en remet à l'état global
-        return $trouvee ? false : $fdre->isAllowed();
+        return $trouvee ? false : $test($fdre);
     }
 
 
@@ -443,8 +529,12 @@ class FeuilleDeRoute
                 $ies->objectif    = (float)$d['objectif'];
                 $ies->partiel     = (float)$d['partiel'];
                 $ies->realisation = (float)$d['realisation'];
+                // Dans tbl_workflow, une ligne non atteignable avec des données est bloquée par ses dépendances
+                // (sans données, la réalisation est nulle de toute façon)
+                $ies->bloqueParDependance = !(bool)$d['atteignable'];
                 $precs[$strId]    = $ies;
             }
+            $precs = WorkflowProcess::neutraliserBloquees($precs);
 
             if (!$structure && $dependance->getPerimetre()?->getCode() === Perimetre::COMPOSANTE) {
                 // Sans composante (admin) : il suffit qu'une composante ait satisfait la dépendance

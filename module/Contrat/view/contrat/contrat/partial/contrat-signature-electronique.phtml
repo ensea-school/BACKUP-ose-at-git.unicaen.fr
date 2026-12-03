@@ -164,7 +164,10 @@ $card = ($retourSigne !== null) ? 'success' : ($validation ? 'info' : 'default')
         </div>
     </div>
 
-    <?php if ($urlValidation || $urlSaisieRetour || $urlDevalidation || $urlSuppression || $urlCreerProcessSignature): ?>
+    <?php
+    // Le téléchargement du contrat signé reste disponible même sans aucune action (ex. : étape en lecture seule)
+    $peutVoirContratSigne = $contrat->getProcessSignature() && $urlTelechargerContratSigned;
+    if ($urlValidation || $urlSaisieRetour || $urlDevalidation || $urlSuppression || $urlCreerProcessSignature || $peutVoirContratSigne): ?>
         <div class="card-footer">
             <!-- Actions -->
             <?php if ($urlValidation): ?>

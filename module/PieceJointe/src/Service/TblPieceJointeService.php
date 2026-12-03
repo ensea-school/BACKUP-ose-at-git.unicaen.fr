@@ -76,19 +76,32 @@ class TblPieceJointeService extends AbstractEntityService
         $datas                        = new \stdClass();
         $datas->piecesJointes         = $query->getResult();
         $datas->messagesPiecesJointes = $this->makeMessages($intervenant);
+        $feuilleDeRoute               = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant);
         $datas->etapes                = [
-            'pjComplAccessible' => (bool)($this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)->get(WorkflowEtape::PJ_COMPL_SAISIE)?->atteignable ?? false),
+            'pjComplAccessible' => (bool)($feuilleDeRoute->get(WorkflowEtape::PJ_COMPL_SAISIE)?->atteignable ?? false),
         ];
+
+        // Aucune action (dépôt, validation, refus, dévalidation) sur une étape en lecture seule :
+        // toutes les contraintes du workflow doivent être remplies (étape absente du workflow : pas de contrainte)
+        $editable = fn(string $etape): bool => $feuilleDeRoute->get($etape)?->isEditable() ?? true;
+
         $datas->privileges            = [
             'canVisualiser'     => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_VISUALISATION)),
-            'canEditer'         => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_EDITION)),
-            'canValider'        => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_VALIDATION)),
-            'canDevalider'      => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_DEVALIDATION)),
-            'canRefuser'        => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_REFUS_PIECE)),
+            'canEditer'         => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_EDITION))
+                                   && $editable(WorkflowEtape::PJ_SAISIE),
+            'canValider'        => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_VALIDATION))
+                                   && $editable(WorkflowEtape::PJ_VALIDATION),
+            'canDevalider'      => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_DEVALIDATION))
+                                   && $editable(WorkflowEtape::PJ_VALIDATION),
+            'canRefuser'        => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_REFUS_PIECE))
+                                   && $editable(WorkflowEtape::PJ_VALIDATION),
             'canTelecharger'    => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_TELECHARGEMENT)),
-            'canEditerComp'     => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_EDITION_COMP)),
-            'canValiderComp'    => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_VALIDATION_COMP)),
-            'canDevaliderComp'  => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_DEVALIDATION_COMP)),
+            'canEditerComp'     => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_EDITION_COMP))
+                                   && $editable(WorkflowEtape::PJ_COMPL_SAISIE),
+            'canValiderComp'    => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_VALIDATION_COMP))
+                                   && $editable(WorkflowEtape::PJ_COMPL_VALIDATION),
+            'canDevaliderComp'  => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_DEVALIDATION_COMP))
+                                   && $editable(WorkflowEtape::PJ_COMPL_VALIDATION),
             'canVisualiserComp' => $this->getAuthorize()->isAllowed(Privileges::getResourceId(Privileges::PIECE_JUSTIFICATIVE_VISUALISATION_COMP)),
         ];
 

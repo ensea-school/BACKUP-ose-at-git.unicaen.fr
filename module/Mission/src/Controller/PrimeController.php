@@ -15,6 +15,7 @@ use Laminas\View\Model\ViewModel;
 use Mission\Entity\Db\Prime;
 use Mission\Service\MissionServiceAwareTrait;
 use Mission\Service\PrimeServiceAwareTrait;
+use Workflow\Entity\Db\WorkflowEtape;
 use Workflow\Service\WorkflowServiceAwareTrait;
 
 
@@ -52,7 +53,11 @@ class PrimeController extends AbstractController
             }
         }
 
-        return compact('intervenant', 'missionsWithoutPrime');
+        // Étape en lecture seule (contraintes du workflow non remplies) : aucune action, consultation seule
+        $wfEtape      = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)->get(WorkflowEtape::MISSION_PRIME);
+        $lectureSeule = $wfEtape ? !$wfEtape->isEditable() : false;
+
+        return compact('intervenant', 'missionsWithoutPrime', 'lectureSeule');
     }
 
 

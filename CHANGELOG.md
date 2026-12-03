@@ -41,7 +41,7 @@ OSE [24.22]
 
 * :warning: Les colonnes `CODES_CORRESP_1` à `CODES_CORRESP_4` des tables `DISCIPLINE` et `STATUT` sont renommées en `AUTRE_1` à `AUTRE_4` (une colonne `AUTRE_5` est ajoutée). Les données et les libellés paramétrés sont conservés par la mise à jour, mais **vos requêtes personnalisées** qui y font référence (vues source d'import `SRC_*`, `MV_INTERVENANT`, états de sortie, extractions...) doivent être adaptées.
 
-* Compatible avec les versions 8.3 et 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
+* Compatible avec les versions 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
 
 * Pensez à installer l'extention php calendar si ce n'est pas déjà le cas.
 

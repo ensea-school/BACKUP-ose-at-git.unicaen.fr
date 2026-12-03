@@ -35,11 +35,15 @@ class ExportRhAssertion extends AbstractAssertion
         }
 
         switch ($controller . '.' . $action) {
+            // Consultation : possible même si l'étape est en lecture seule
             case ExportRhController::class . '.exporter':
+                return $this->assertIntervenantExportRh($intervenant);
+
+            // Actions : l'étape ne doit pas être en lecture seule
             case ExportRhController::class . '.priseEnCharge':
             case ExportRhController::class . '.renouvellement':
             case ExportRhController::class . '.synchroniser':
-                return $this->assertIntervenantExportRh($intervenant);
+                return $this->assertIntervenantExportRh($intervenant) && $this->assertEtapeEditable($intervenant);
         }
 
         throw new UnAuthorizedException('Action de contrôleur ' . $controller . ':' . $action . ' non traitée');
@@ -53,12 +57,26 @@ class ExportRhAssertion extends AbstractAssertion
             case $entity instanceof Intervenant:
                 switch ($privilege) {
                     case Privileges::INTERVENANT_EXPORTER:
-                        return $this->assertIntervenantExportRh($entity);
+                        // Formulaire d'export (prise en charge, renouvellement, synchronisation) : action
+                        return $this->assertIntervenantExportRh($entity) && $this->assertEtapeEditable($entity);
                 }
                 break;
         }
 
         throw new UnAuthorizedException('Action interdite pour la resource ' . $entity->getResourceId() . ', privilège ' . $privilege);
+    }
+
+
+
+    /**
+     * Pas d'export si l'étape est en lecture seule (contraintes du workflow non remplies).
+     * Étape absente du workflow de l'intervenant : pas de contrainte.
+     */
+    protected function assertEtapeEditable(Intervenant $intervenant): bool
+    {
+        $wfEtape = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)->get(WorkflowEtape::EXPORT_RH);
+
+        return $wfEtape ? $wfEtape->isEditable() : true;
     }
 
 

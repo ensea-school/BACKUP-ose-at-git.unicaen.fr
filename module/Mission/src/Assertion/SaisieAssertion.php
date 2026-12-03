@@ -42,12 +42,33 @@ class SaisieAssertion extends AbstractAssertion
         if (!$entity) {
             return false;
         }
-        return $this->assertWorkflow($entity);
+
+        // Consultation : possible même si l'étape est en lecture seule
+        if (in_array($action, self::ACTIONS_CONSULTATION, true)) {
+            return $this->assertWorkflow($entity);
+        }
+
+        // Toute autre action : l'étape concernée doit être modifiable (contraintes du workflow remplies)
+        $etape = in_array($action, self::ACTIONS_VALIDATION, true)
+            ? WorkflowEtape::MISSION_VALIDATION
+            : WorkflowEtape::MISSION_SAISIE;
+
+        return $this->assertWorkflow($entity, $etape);
     }
 
 
 
-    protected function assertWorkflow(Mission|Intervenant|VolumeHoraireMission $entity): bool
+    private const ACTIONS_CONSULTATION = ['index', 'liste', 'get'];
+
+    private const ACTIONS_VALIDATION = ['valider', 'devalider', 'volumeHoraireValider', 'volumeHoraireDevalider'];
+
+
+
+    /**
+     * @param string|null $etapeEditable null : l'étape de saisie doit être accessible (consultation) ;
+     *                                   sinon, code de l'étape qui doit être modifiable (action)
+     */
+    protected function assertWorkflow(Mission|Intervenant|VolumeHoraireMission $entity, ?string $etapeEditable = null): bool
     {
         if ($entity instanceof Intervenant) {
             $intervenant = $entity;
@@ -64,6 +85,16 @@ class SaisieAssertion extends AbstractAssertion
         }
 
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant, $structure);
+
+        if ($etapeEditable) {
+            $fdre = $feuilleDeRoute->get($etapeEditable);
+            if (!$fdre) {
+                // Étape de validation absente du workflow de l'intervenant : pas de contrainte du workflow à respecter
+                return $etapeEditable !== WorkflowEtape::MISSION_SAISIE;
+            }
+
+            return $fdre->isEditable();
+        }
 
         $wfEtape = $feuilleDeRoute->get(WorkflowEtape::MISSION_SAISIE);
 
@@ -112,6 +143,7 @@ class SaisieAssertion extends AbstractAssertion
     protected function assertMissionAddHeures(Mission $mission): bool
     {
         return $this->asserts([
+            $this->assertWorkflow($mission, WorkflowEtape::MISSION_SAISIE),
             $mission->canAddHeures(),
             $this->assertMission($mission),
         ]);
@@ -122,6 +154,7 @@ class SaisieAssertion extends AbstractAssertion
     protected function assertMissionEdition(Mission $mission): bool
     {
         return $this->asserts([
+            $this->assertWorkflow($mission, WorkflowEtape::MISSION_SAISIE),
             $mission->canSaisie(),
             $this->assertMission($mission),
         ]);
@@ -132,6 +165,7 @@ class SaisieAssertion extends AbstractAssertion
     protected function assertMissionValidation(Mission $mission): bool
     {
         return $this->asserts([
+            $this->assertWorkflow($mission, WorkflowEtape::MISSION_VALIDATION),
             $mission->canValider(),
             $this->assertMission($mission),
         ]);
@@ -142,6 +176,7 @@ class SaisieAssertion extends AbstractAssertion
     protected function assertMissionDevalidation(Mission $mission): bool
     {
         return $this->asserts([
+            $this->assertWorkflow($mission, WorkflowEtape::MISSION_VALIDATION),
             $mission->canDevalider(),
             $this->assertMission($mission),
         ]);
@@ -152,6 +187,7 @@ class SaisieAssertion extends AbstractAssertion
     protected function assertVolumeHoraireEdition(VolumeHoraireMission $vhm): bool
     {
         return $this->asserts([
+            $this->assertWorkflow($vhm, WorkflowEtape::MISSION_SAISIE),
             $vhm->canEdit(),
             $this->assertVolumeHoraire($vhm),
         ]);
@@ -162,6 +198,7 @@ class SaisieAssertion extends AbstractAssertion
     protected function assertVolumeHoraireValidation(VolumeHoraireMission $vhm): bool
     {
         return $this->asserts([
+            $this->assertWorkflow($vhm, WorkflowEtape::MISSION_VALIDATION),
             $vhm->canValider(),
             $this->assertVolumeHoraire($vhm),
         ]);
@@ -172,6 +209,7 @@ class SaisieAssertion extends AbstractAssertion
     protected function assertVolumeHoraireDevalidation(VolumeHoraireMission $vhm): bool
     {
         return $this->asserts([
+            $this->assertWorkflow($vhm, WorkflowEtape::MISSION_VALIDATION),
             $vhm->canDevalider(),
             $this->assertVolumeHoraire($vhm),
         ]);

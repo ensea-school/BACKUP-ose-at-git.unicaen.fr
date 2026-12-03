@@ -251,7 +251,8 @@ class OffreEmploiAssertion extends AbstractAssertion implements EntityManagerAwa
         $wfEtape        = $feuilleDeRoute->get(WorkflowEtape::CANDIDATURE_VALIDATION);
         $structureOffre = $candidature->getOffre()->getStructure();
 
-        return $wfEtape && $wfEtape->isAllowed() && $this->assertStructure($structureOffre);
+        // Action : l'étape doit être modifiable (pas en lecture seule)
+        return $wfEtape && $wfEtape->isEditable() && $this->assertStructure($structureOffre);
     }
 
 

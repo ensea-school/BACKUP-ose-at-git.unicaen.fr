@@ -162,7 +162,7 @@
                                                             </td>
                                                             <td style="font-size:12px;">
                                                                 <span
-                                                                    v-if="value.heuresPayees == 0 && value.heuresDemandees > 0">
+                                                                    v-if="datas.canDemander && value.heuresPayees == 0 && value.heuresDemandees > 0">
                                                                     <button :id="'remove-' + value.mepId"
                                                                             class="btn btn-danger"
                                                                             type="button"
@@ -174,7 +174,7 @@
                                                                     </button>
                                                                 </span>
                                                                 <span
-                                                                    v-if="value.heuresDemandees == 0">
+                                                                    v-if="datas.canDemander && value.heuresDemandees == 0">
                                                                     <button
                                                                         :id="'add-' + codeEtape + '-' + codeEnseignement + '-' + codeTypeHeure"
                                                                         class="btn btn-primary"
@@ -323,7 +323,7 @@
                                                     </td>
                                                     <td style="font-size:12px;">
                                                                 <span
-                                                                    v-if="value.heuresPayees == 0 && value.heuresDemandees > 0">
+                                                                    v-if="datas.canDemander && value.heuresPayees == 0 && value.heuresDemandees > 0">
                                                                     <button :id="'remove-' + value.mepId"
                                                                             class="btn btn-danger"
                                                                             type="button"
@@ -335,7 +335,7 @@
                                                                     </button>
                                                                 </span>
                                                         <span
-                                                            v-if="value.heuresDemandees == 0">
+                                                            v-if="datas.canDemander && value.heuresDemandees == 0">
                                                                     <button :id="'add-' + codeFonction"
                                                                             class="btn btn-primary"
                                                                             type="button"
@@ -487,7 +487,7 @@
                                                     </td>
                                                     <td style="font-size:12px;">
                                                                 <span
-                                                                    v-if="value.heuresPayees == 0 && value.heuresDemandees > 0">
+                                                                    v-if="datas.canDemander && value.heuresPayees == 0 && value.heuresDemandees > 0">
                                                                     <button :id="'remove-' + value.mepId"
                                                                             class="btn btn-danger"
                                                                             type="button"
@@ -499,7 +499,7 @@
                                                                     </button>
                                                                 </span>
                                                         <span
-                                                            v-if="value.heuresDemandees == 0">
+                                                            v-if="datas.canDemander && value.heuresDemandees == 0">
                                                                     <button :id="'add-' + mission.missionId"
                                                                             class="btn btn-primary"
                                                                             type="button"
@@ -535,7 +535,7 @@
 
 
             </div>
-            <div style="background-color:#fbfbfb;padding:10px;padding-right:40px;text-align:right;">
+            <div v-if="datas.canDemander" style="background-color:#fbfbfb;padding:10px;padding-right:40px;text-align:right;">
                 <button :id="'add-all-' + datas.code"
                         class="btn btn-primary"
                         type="button"

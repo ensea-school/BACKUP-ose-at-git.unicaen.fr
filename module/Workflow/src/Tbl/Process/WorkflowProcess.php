@@ -184,6 +184,7 @@ class WorkflowProcess implements ProcessInterface
                         }
                     }
 
+                    $bloqueeEnAmont = false;
                     if (empty($precStructures) && $isEtapeFacultative) {
                         // Étape facultative (candidature) présente uniquement dans d'autres structures que celle évaluée :
                         // dans cette structure, c'est comme s'il n'y en avait pas => pas de blocage, comme lorsque
@@ -191,13 +192,29 @@ class WorkflowProcess implements ProcessInterface
                         // Ex : mission créée manuellement à la DRH alors que la seule candidature porte sur une autre composante
                         $isOk = true;
                     } else {
-                        $isOk = $this->isDependanceOk($dependance->getAvancement(), $precStructures);
+                        $isOk = $this->isDependanceOk($dependance->getAvancement(), self::neutraliserBloquees($precStructures));
+                        // Remplie sur les seules données, mais pas une fois écarté ce qui a été fait dans une étape
+                        // elle-même bloquée par ses propres dépendances : le blocage vient de plus haut dans le workflow
+                        $bloqueeEnAmont = !$isOk && $this->isDependanceOk($dependance->getAvancement(), $precStructures);
                     }
                     if (!$isOk) {
                         $structure->atteignable         = false;
-                        $structure->whyNonAtteignable[] = $etapePrec->etape->getDescNonFranchie();
+                        $structure->bloqueParDependance = true;
+                        $raisons                        = $bloqueeEnAmont ? self::raisonsAmont($precStructures) : [];
+                        if (empty($raisons)) {
+                            $raisons = [$etapePrec->etape->getDescNonFranchie()];
+                        }
+                        foreach ($raisons as $raison) {
+                            if (!in_array($raison, $structure->whyNonAtteignable, true)) {
+                                $structure->whyNonAtteignable[] = $raison;
+                            }
+                        }
                     }
-                    $structuresTrace[$structure->structure] = ['ok' => $isOk, 'precedantes' => $precStructures];
+                    $structuresTrace[$structure->structure] = [
+                        'ok'             => $isOk,
+                        'precedantes'    => $precStructures,
+                        'bloqueeEnAmont' => $bloqueeEnAmont,
+                    ];
                 }
                 $this->tracer($trace, $etapeCode, $dependance, self::DEPENDANCE_EVALUEE, $structuresTrace);
             }
@@ -224,6 +241,56 @@ class WorkflowProcess implements ProcessInterface
     public function isDependanceOk(int $avancement, array $precs): bool
     {
         return self::evaluerAvancement($avancement, $precs);
+    }
+
+
+
+    /**
+     * Propagation des dépendances : ce qui a été réalisé dans une étape elle-même bloquée par ses dépendances
+     * ne compte pas pour les étapes suivantes (les dépendances des dépendances doivent aussi être remplies).
+     *
+     * Les étapes étant traitées dans l'ordre du workflow, et une dépendance précédant toujours l'étape qui en dépend
+     * (cf. WorkflowService::triCheckEtape), l'étape précédente est déjà calculée lorsqu'on l'évalue.
+     *
+     * @param array|IntervenantEtapeStructure[] $precs
+     * @return array|IntervenantEtapeStructure[]
+     */
+    public static function neutraliserBloquees(array $precs): array
+    {
+        foreach ($precs as $strId => $prec) {
+            if ($prec->bloqueParDependance) {
+                $neutre              = clone $prec;
+                $neutre->realisation = 0;
+                $neutre->partiel     = 0;
+                $precs[$strId]       = $neutre;
+            }
+        }
+
+        return $precs;
+    }
+
+
+
+    /**
+     * Motifs de blocage des étapes précédentes bloquées : ce sont eux qu'il faut lever pour débloquer l'étape
+     *
+     * @param array|IntervenantEtapeStructure[] $precs
+     * @return string[]
+     */
+    private static function raisonsAmont(array $precs): array
+    {
+        $raisons = [];
+        foreach ($precs as $prec) {
+            if ($prec->bloqueParDependance) {
+                foreach ($prec->whyNonAtteignable as $raison) {
+                    if (!in_array($raison, $raisons, true)) {
+                        $raisons[] = $raison;
+                    }
+                }
+            }
+        }
+
+        return $raisons;
     }
 
 

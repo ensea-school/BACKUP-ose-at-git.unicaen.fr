@@ -213,6 +213,21 @@ class ServiceAssertion extends AbstractAssertion
 
 
 
+    /**
+     * Les actions de l'étape sont autorisées : toutes les contraintes du workflow sont remplies
+     * (sinon l'étape est au mieux consultable, en lecture seule)
+     */
+    public function assertEtapeEditable(string $etape, ?Intervenant $intervenant = null, ?Structure $structure = null): bool
+    {
+        if (!$intervenant) {
+            return true;
+        }
+
+        return $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)->isEditablePourStructure($etape, $structure);
+    }
+
+
+
     public function assertEtapeAtteignable($etape, ?Intervenant $intervenant = null): bool
     {
         if (str_contains($etape, ',')){

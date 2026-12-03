@@ -13,6 +13,7 @@ use Intervenant\Entity\Db\Intervenant;
 use Intervenant\Service\IntervenantServiceAwareTrait;
 use Intervenant\Service\TypeIntervenantServiceAwareTrait;
 use Laminas\View\Model\ViewModel;
+use Lieu\Entity\Db\Structure;
 use Paiement\Entity\Db\MiseEnPaiement;
 use Paiement\Entity\Db\TblPaiement;
 use Paiement\Entity\Db\TypeRessource;
@@ -28,6 +29,7 @@ use UnicaenApp\Traits\SessionContainerTrait;
 use UnicaenTbl\Service\TableauBordServiceAwareTrait;
 use UnicaenVue\View\Model\VueModel;
 use Workflow\Entity\Db\Validation;
+use Workflow\Entity\Db\WorkflowEtape;
 use Workflow\Service\WorkflowServiceAwareTrait;
 
 /**
@@ -122,7 +124,10 @@ class PaiementController extends AbstractController
             throw new \LogicException('Intervenant non précisé ou inexistant');
         }
 
-        $mep       = $this->params()->fromPost('mep', []);
+        // Aucune annulation si l'étape est en lecture seule (contraintes du workflow non remplies)
+        $canEditer = $this->isEtapeMepEditable($intervenant, $this->getServiceContext()->getStructure());
+
+        $mep       = $canEditer ? $this->params()->fromPost('mep', []) : [];
         $paiements = [];
         /* @var $paiements MiseEnPaiement[] */
 
@@ -211,8 +216,21 @@ class PaiementController extends AbstractController
         if ($this->getRequest()->isPost()) {
             return $this->redirect()->toRoute('intervenant/voir', ['intervenant' => $intervenant->getId()], ['query' => ['tab' => 'edition-mise-en-paiement']]);
         } else {
-            return compact('intervenant', 'paiements');
+            return compact('intervenant', 'paiements', 'canEditer');
         }
+    }
+
+
+
+    /**
+     * Les mises en paiement de l'intervenant peuvent être modifiées : l'étape n'est pas en lecture seule
+     * (étape absente du workflow : pas de contrainte)
+     */
+    private function isEtapeMepEditable(Intervenant $intervenant, ?Structure $structure): bool
+    {
+        $fdre = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant, $structure)->get(WorkflowEtape::SAISIE_MEP);
+
+        return $fdre ? $fdre->isEditable() : true;
     }
 
 
@@ -426,6 +444,13 @@ class PaiementController extends AbstractController
             }
 
             $intervenants = $this->getServiceIntervenant()->get(explode(',', $intervenants));
+            // Pas de mise en paiement pour un intervenant dont l'étape est en lecture seule (contraintes du workflow non remplies)
+            foreach ($intervenants as $index => $intervenant) {
+                if (!$this->isEtapeMepEditable($intervenant, $structure)) {
+                    $errors[] = 'Mise en paiement impossible pour ' . $intervenant . ' : toutes les contraintes du workflow ne sont pas remplies.';
+                    unset($intervenants[$index]);
+                }
+            }
             try {
                 $this->getServiceMiseEnPaiement()->mettreEnPaiement($structure, $intervenants, $periode, $dateMiseEnPaiement);
                 foreach ($intervenants as $intervenant) {

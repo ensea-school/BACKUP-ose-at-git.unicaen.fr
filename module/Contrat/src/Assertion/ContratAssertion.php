@@ -59,6 +59,17 @@ class ContratAssertion extends AbstractAssertion
         if (!$this->isEtapeAccessible($intervenant)) {
             return false;
         };
+
+        // Hors consultation, aucune action si l'étape est en lecture seule (contraintes du workflow non remplies)
+        $consultation = in_array($privilege, [
+            Privileges::CONTRAT_VISUALISATION,
+            Privileges::CONTRAT_PROJET_GENERATION,
+            Privileges::CONTRAT_CONTRAT_GENERATION,
+        ], true);
+        if (!$consultation && $entity instanceof Contrat && !$this->assertWorkflowEditable($entity->getIntervenant() ?? $intervenant, $entity->getStructure())) {
+            return false;
+        }
+
         switch (true) {
             case $entity instanceof Contrat:
                 switch ($privilege) {
@@ -246,8 +257,15 @@ class ContratAssertion extends AbstractAssertion
     protected function assertController(string $controller, ?string $action): bool
     {
         switch ($controller . '.' . $action) {
+            // Consultation : possible même si l'étape est en lecture seule
             case ContratController::class . '.index':
             case ContratController::class . '.exporter':
+                $intervenant = $this->getParam(Intervenant::class)
+                    ?? $this->getParam(Contrat::class)?->getIntervenant();
+
+                return $this->isEtapeAccessible($intervenant);
+
+            // Actions : l'étape doit être modifiable
             case ContratController::class . '.creer':
             case ContratController::class . '.creerMission':
             case ContratController::class . '.supprimer':
@@ -259,13 +277,30 @@ class ContratAssertion extends AbstractAssertion
             case ContratController::class . '.creerProcessSignature':
             case ContratController::class . '.supprimerProcessSignature':
             case ContratController::class . '.rafraichirProcessSignature':
-                $intervenant = $this->getParam(Intervenant::class)
-                    ?? $this->getParam(Contrat::class)?->getIntervenant();
+                $contrat     = $this->getParam(Contrat::class);
+                $intervenant = $this->getParam(Intervenant::class) ?? $contrat?->getIntervenant();
 
-                return $this->isEtapeAccessible($intervenant);
+                return $this->isEtapeAccessible($intervenant)
+                    && $this->assertWorkflowEditable($intervenant, $contrat?->getStructure());
             default:
                 throw new UnAuthorizedException('Action de contrôleur ' . $controller . ':' . $action . ' non traitée');
         }
+    }
+
+
+
+    /**
+     * Les actions sur les contrats sont autorisées : l'étape n'est pas en lecture seule
+     * (contraintes du workflow remplies pour la composante du contrat, ou du contexte)
+     */
+    protected function assertWorkflowEditable(?Intervenant $intervenant, ?Structure $structure = null): bool
+    {
+        if (!$intervenant) {
+            return false;
+        }
+
+        return $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant, $structure)
+                   ->get(WorkflowEtape::CONTRAT)?->isEditable() ?? false;
     }
 
 

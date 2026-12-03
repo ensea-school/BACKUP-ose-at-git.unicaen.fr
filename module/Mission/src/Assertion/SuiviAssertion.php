@@ -37,12 +37,33 @@ class SuiviAssertion extends AbstractAssertion
         if (!$entity) {
             return false;
         }
-        return $this->assertWorkflow($entity);
+
+        // Consultation : possible même si l'étape est en lecture seule
+        if (in_array($action, self::ACTIONS_CONSULTATION, true)) {
+            return $this->assertWorkflow($entity);
+        }
+
+        // Toute autre action : l'étape concernée doit être modifiable (contraintes du workflow remplies)
+        $etape = in_array($action, self::ACTIONS_VALIDATION, true)
+            ? WorkflowEtape::MISSION_VALIDATION_REALISE
+            : WorkflowEtape::MISSION_SAISIE_REALISE;
+
+        return $this->assertWorkflow($entity, $etape);
     }
 
 
 
-    protected function assertWorkflow(Mission|Intervenant|VolumeHoraireMission $entity): bool
+    private const ACTIONS_CONSULTATION = ['index', 'liste'];
+
+    private const ACTIONS_VALIDATION = ['valider', 'devalider'];
+
+
+
+    /**
+     * @param string|null $etapeEditable null : l'étape de suivi doit être accessible (consultation) ;
+     *                                   sinon, code de l'étape qui doit être modifiable (action)
+     */
+    protected function assertWorkflow(Mission|Intervenant|VolumeHoraireMission $entity, ?string $etapeEditable = null): bool
     {
         if ($entity instanceof Intervenant) {
             $intervenant = $entity;
@@ -60,6 +81,16 @@ class SuiviAssertion extends AbstractAssertion
 
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant, $structure);
 
+        if ($etapeEditable) {
+            $fdre = $feuilleDeRoute->get($etapeEditable);
+            if (!$fdre) {
+                // Étape de validation absente du workflow de l'intervenant : pas de contrainte du workflow à respecter
+                return $etapeEditable !== WorkflowEtape::MISSION_SAISIE_REALISE;
+            }
+
+            return $fdre->isEditable();
+        }
+
         $wfEtape = $feuilleDeRoute->get(WorkflowEtape::MISSION_SAISIE_REALISE);
 
         if (!$wfEtape) return false;
@@ -75,7 +106,14 @@ class SuiviAssertion extends AbstractAssertion
         if ($privilege && !$this->authorize->isAllowedPrivilege($privilege)) return false;
 
         if ($entity instanceof Mission || $entity instanceof Intervenant || $entity instanceof VolumeHoraireMission) {
-            if (!$this->assertWorkflow($entity)) {
+            // Actions : l'étape concernée doit être modifiable ; sinon (consultation) simplement accessible
+            $etapeEditable = match ($privilege) {
+                Privileges::MISSION_EDITION_REALISE      => WorkflowEtape::MISSION_SAISIE_REALISE,
+                Privileges::MISSION_VALIDATION_REALISE,
+                Privileges::MISSION_DEVALIDATION_REALISE => WorkflowEtape::MISSION_VALIDATION_REALISE,
+                default                                  => null,
+            };
+            if (!$this->assertWorkflow($entity, $etapeEditable)) {
                 return false;
             }
         }

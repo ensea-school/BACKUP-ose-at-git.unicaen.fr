@@ -3,6 +3,7 @@
  * @var $this                       \Application\View\Renderer\PhpRenderer
  * @var $intervenant                \Intervenant\Entity\Db\Intervenant
  * @var $missionsWithoutPrime       int
+ * @var $lectureSeule               bool
  * @var $canAddMission              bool
  * @var $typeVolumeHoraire          \Service\Entity\Db\TypeVolumeHoraire
  */
@@ -11,6 +12,10 @@ use Application\Provider\Privileges;
 use Workflow\Entity\Db\WorkflowEtape;
 
 $canGerer = $this->isAllowed(Privileges::getResourceId(Privileges::MISSION_PRIME_GESTION));
+
+// Étape en lecture seule (contraintes du workflow non remplies) : on ne peut que consulter l'existant
+$lectureSeule = $lectureSeule ?? false;
+$canGerer     = $canGerer && !$lectureSeule;
 
 $title = 'Indemnités de fin de contrat';
 $wfEtape = WorkflowEtape::MISSION_PRIME;
@@ -21,6 +26,7 @@ echo $this->vue('mission/liste-prime', [
     'intervenant'          => $intervenant->getId(),
     'missionsWithoutPrime' => $missionsWithoutPrime,
     'canGerer'             => $canGerer,
+    'lectureSeule'         => $lectureSeule,
 ]);
 
 echo '<br />';

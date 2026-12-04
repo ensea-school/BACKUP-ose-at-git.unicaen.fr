@@ -102,6 +102,11 @@ class UpdateCommand extends Command
         $echecs = [];
         foreach ($iterator as $item) {
             $path = $item->getPathname();
+            if ($item->isDir() && !$item->isLink() && dirname($path) === $cacheDir) {
+                // On conserve les répertoires de premier niveau (Doctrine, DoctrineProxy, etc.) :
+                // l'adaptateur Filesystem de laminas-cache refuse de démarrer si cache/Doctrine n'existe pas
+                continue;
+            }
             $ok   = ($item->isDir() && !$item->isLink()) ? @rmdir($path) : @unlink($path);
             if (!$ok) {
                 $echecs[] = $path;

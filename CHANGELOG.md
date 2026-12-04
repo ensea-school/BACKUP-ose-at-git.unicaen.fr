@@ -81,7 +81,17 @@ OSE [24.22]
 
 :warning: Attention, cette version nécessite une montée en version de votre version de PHP en 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
 
-Si ose update échoue avec Class "Doctrine\Common\Cache\FilesystemCache" not found, videz le répertoire cache/ de OSE manuellement puis relancez ./bin/ose update-bdd.
+Si ose update échoue avec Class "Doctrine\Common\Cache\FilesystemCache" not found, ou avec Cache directory 'cache/Doctrine' not found, videz le contenu du répertoire cache/ de OSE **sans supprimer ses sous-répertoires** (Doctrine, DoctrineProxy...), puis relancez la mise à jour de la base, depuis le répertoire de OSE :
+
+```bash
+find cache -mindepth 2 -delete
+find cache -maxdepth 1 -type f -delete
+mkdir -p cache/Doctrine cache/DoctrineProxy && chmod 777 cache/Doctrine cache/DoctrineProxy
+./bin/ose update-bdd
+./bin/ose clear-cache
+```
+
+N'utilisez pas `rm -rf cache/*` : cela supprime le répertoire cache/Doctrine, sans lequel OSE ne peut plus démarrer (toutes les commandes répondent alors « Command ... is not defined »).
 
 # OSE 24.21 (29/10/26)
 

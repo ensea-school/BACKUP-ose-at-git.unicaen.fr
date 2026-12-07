@@ -145,13 +145,10 @@ class StatutSaisieForm extends AbstractForm
         }
 
 
+        // Les champs autres restent saisissables même si leur libellé n'est pas paramétré
         for ($i = 1; $i <= 5; $i++) {
-            $autreLabel = $this->getServiceParametres()->get("statut_intervenant_autre_{$i}_libelle");
-            if ($autreLabel) {
-                $labels['autre' . $i] = $autreLabel;
-            } else {
-                $ignored[] = 'autre' . $i;
-            }
+            $autreLabel           = $this->getServiceParametres()->get("statut_intervenant_autre_{$i}_libelle");
+            $labels['autre' . $i] = $autreLabel ?: "Champ autre $i";
         }
 
 

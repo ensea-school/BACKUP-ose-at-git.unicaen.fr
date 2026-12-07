@@ -837,6 +837,18 @@ return [
             'position'    => 89,
             'commentaire' => NULL,
         ],
+        'MISSION_TAUX_CONGES_PAYES'      => [
+            'name'        => 'MISSION_TAUX_CONGES_PAYES',
+            'type'        => 'float',
+            'bdd-type'    => 'FLOAT',
+            'length'      => 0,
+            'scale'       => NULL,
+            'precision'   => 126,
+            'nullable'    => TRUE,
+            'default'     => NULL,
+            'position'    => 107,
+            'commentaire' => 'Taux de majoration des heures de mission pour congés payés (NULL = pas de congés payés)',
+        ],
         'MODE_CALCUL'                    => [
             'name'        => 'MODE_CALCUL',
             'type'        => 'string',

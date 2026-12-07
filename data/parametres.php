@@ -127,10 +127,6 @@ return [
         "QUERY"       => 'SELECT id valeur FROM taux_remu WHERE code = :valeur AND histo_destruction IS NULL',
 
     ],
-    Parametre::TAUX_CONGES_PAYES                          => [
-        "VALEUR"      => 0.1,
-        "DESCRIPTION" => "Taux de majoration des heures pour prise en compte des congés payés",
-    ],
     Parametre::DISTINCTION_FI_FA_FC                       => [
         "VALEUR"      => 1,
         "DESCRIPTION" => "Distinction FI/FA/FC des heures à payer",

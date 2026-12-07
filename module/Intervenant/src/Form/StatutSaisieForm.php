@@ -68,6 +68,7 @@ class StatutSaisieForm extends AbstractForm
             'missionRealise'                => 'Suivi de mission',
             'offreEmploiPostuler'           => 'Postuler à une offre d\'emploi',
             'missionIndemnitees'            => 'Gestion des indémnitées de fin de contrat',
+            'missionTauxCongesPayes'        => 'Majoration des heures pour congés payés (vide = pas de congés payés)',
             'modeEnseignementPrevisionnel'  => 'Mode de saisie pour les enseignements prévisionnels',
             'modeEnseignementRealise'       => 'Mode de saisie pour les enseignements réalisés',
             'modeCalcul'                    => 'Mode de calcul de la paie (ex : A, B etc...)',
@@ -232,6 +233,29 @@ class StatutSaisieForm extends AbstractForm
                 'setter' => function (Statut $statut, $value, string $name) {
                     $taux = $value / 100;
                     $statut->setTauxChargesTTC($taux);
+                },
+            ],
+        ]]);
+
+        $this->spec(['missionTauxCongesPayes' => [
+            'type'       => 'Text',
+            'name'       => 'missionTauxCongesPayes',
+            'attributes' => [
+                'pattern' => '[0-9]+([,.][0-9]+)?',
+            ],
+            'input'      => [
+                'required' => false,
+            ],
+            'hydrator'   => [
+                'getter' => function (Statut $statut, string $name) {
+                    $taux = $statut->getMissionTauxCongesPayes();
+
+                    return $taux === null ? null : round($taux * 100, 4);
+                },
+                'setter' => function (Statut $statut, $value, string $name) {
+                    $value = is_string($value) ? str_replace(',', '.', trim($value)) : $value;
+                    $taux  = ($value === null || $value === '') ? null : (float)$value / 100;
+                    $statut->setMissionTauxCongesPayes($taux);
                 },
             ],
         ]]);
@@ -693,6 +717,7 @@ class StatutSaisieForm extends AbstractForm
         $this->get('serviceStatutaire')->setOption('suffix', 'HETD');
         $this->get('tauxChargesPatronales')->setOption('suffix', '%');
         $this->get('tauxChargesTTC')->setOption('suffix', '%');
+        $this->get('missionTauxCongesPayes')->setOption('suffix', '%');
         $this->get('conseilRestreintDureeVie')->setOption('suffix', 'an(s)');
         $this->get('conseilAcademiqueDureeVie')->setOption('suffix', 'an(s)');
         $this->setLabels($labels);

@@ -91,6 +91,7 @@ WITH paiement AS (
         AND tp.periode_paiement_id IS NOT NULL
         AND th.eligible_extraction_paie  = 1
         AND tp.heures_payees_aa > 0
+        AND tp.taux_conges_payes > 1
     GROUP BY
     	tp.structure_id,
         s.ids,
@@ -124,6 +125,7 @@ WITH paiement AS (
         AND tp.periode_paiement_id IS NOT NULL
         AND th.eligible_extraction_paie  = 1
         AND tp.heures_payees_ac > 0
+        AND tp.taux_conges_payes > 1
     GROUP BY
     	tp.structure_id,
         s.ids,

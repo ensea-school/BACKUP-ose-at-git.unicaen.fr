@@ -507,21 +507,6 @@ class ParametresForm extends AbstractForm
         $this->setValueOptions('taux-remu', 'SELECT t FROM ' . TauxRemu::class . ' t WHERE t.histoDestruction IS NULL ORDER BY t.libelle');
 
         $this->add([
-                       'type'       => 'Text',
-                       'name'       => 'taux_conges_payes',
-                       'options'    => [
-                           'label'  => "Taux pour prise en compte des congés payés",
-                           'suffix' => '%',
-                       ],
-                       'attributes' => [
-                           'class' => 'input-sm',
-                           'step'  => 'any',
-                           'min'   => 0,
-                           'max'   => 1,
-                       ],
-                   ]);
-
-        $this->add([
                        'name'    => 'indicateur_email_expediteur',
                        'type'    => 'Text',
                        'options' => [

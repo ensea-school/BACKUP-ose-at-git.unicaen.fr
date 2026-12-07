@@ -1394,6 +1394,7 @@ return [
         'DOSSIER_SITUATION_MATRIMONIALE',
         'TAG_VISU',
         'EXPORT_RH',
+        'MISSION_TAUX_CONGES_PAYES',
     ],
     'STRUCTURE'                           => [
         'ID',

@@ -46,7 +46,6 @@ class Parametre implements HistoriqueAwareInterface
     const POURC_S1_POUR_ANNEE_CIVILE     = 'pourc_s1_pour_annee_civile';
     const HORAIRE_NOCTURNE               = 'horaire_nocturne';
     const TAUX_REMU                      = 'taux-remu';
-    const TAUX_CONGES_PAYES              = 'taux_conges_payes';
     const DISTINCTION_FI_FA_FC           = 'distinction_fi_fa_fc';
 
 

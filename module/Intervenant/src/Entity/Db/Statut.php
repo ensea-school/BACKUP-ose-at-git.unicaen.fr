@@ -208,6 +208,8 @@ class Statut implements ParametreEntityInterface, RoleInterface, ResourceInterfa
 
     private bool $missionIndemnitees = true;
 
+    private ?float $missionTauxCongesPayes = null;
+
     private ?TauxRemu $tauxRemu = null;
 
     private ?string $modeEnseignementPrevisionnel = null;
@@ -1591,6 +1593,26 @@ class Statut implements ParametreEntityInterface, RoleInterface, ResourceInterfa
     public function setMissionIndemnitees(bool $missionIndemnitees): Statut
     {
         $this->missionIndemnitees = $missionIndemnitees;
+
+        return $this;
+    }
+
+
+
+    /**
+     * Taux de majoration des heures de mission pour congés payés (ex : 0.1 pour 10%).
+     * NULL : pas de congés payés pour les missions de ce statut
+     */
+    public function getMissionTauxCongesPayes(): ?float
+    {
+        return $this->missionTauxCongesPayes;
+    }
+
+
+
+    public function setMissionTauxCongesPayes(?float $missionTauxCongesPayes): Statut
+    {
+        $this->missionTauxCongesPayes = $missionTauxCongesPayes;
 
         return $this;
     }

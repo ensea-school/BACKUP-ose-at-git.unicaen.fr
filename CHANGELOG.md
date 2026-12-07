@@ -21,6 +21,8 @@ OSE [24.22]
 
 * Optimisation générale de l'application
 
+* Missions : le taux de congés payés des heures missions est désormais paramétrable par statut, dans le bloc "Missions". S'il est vide, aucune indemnité de congés payés n'est versée pour les missions de ce statut
+
 * Champs autres : les disciplines et les statuts disposent désormais de 5 champs "autres" (AUTRE_1 à AUTRE_5), sur le même modèle que les intervenants, étapes, éléments pédagogiques, types de formation, fonctions référentielles, motifs de modification de service dû et structures
 
 ## Améliorations
@@ -44,6 +46,8 @@ OSE [24.22]
 * Compatible avec les versions 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
 
 * Pensez à installer l'extention php calendar si ce n'est pas déjà le cas.
+
+* Le paramètre général "Taux pour prise en compte des congés payés" est remplacé par un taux par statut (Administration/Statuts, bloc Missions). La mise à jour reporte automatiquement la valeur du paramètre général sur tous les statuts : le fonctionnement reste inchangé. Videz le taux sur les statuts qui ne doivent pas percevoir de congés payés, puis recalculez les tableaux de bord `paiement` et `contrat`.
 
 * La clé de configuration export-rh/exclude-statut-ose est obsolète, merci de la supprimer UNE FOIS passé en V25.
 

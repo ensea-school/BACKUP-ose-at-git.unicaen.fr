@@ -33,6 +33,7 @@ return [
             Migration\v25ExportRh::class,
             Migration\v25CheminPedagogique::class,
             Migration\v25ChampsAutres::class,
+            Migration\v25MissionTauxCongesPayes::class,
         ],
     ],
 

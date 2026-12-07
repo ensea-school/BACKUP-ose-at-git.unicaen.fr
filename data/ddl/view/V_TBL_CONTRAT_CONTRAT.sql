@@ -13,6 +13,7 @@ SELECT
     c.histo_creation,
     c.histo_destruction,
     si.taux_remu_id,
+    si.mission_taux_conges_payes,
 
     CASE WHEN v.id IS NULL THEN 0 ELSE 1 END edite,
     CASE WHEN c.date_envoi_email IS NULL THEN 0 ELSE 1 END envoye,

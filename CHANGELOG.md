@@ -51,7 +51,33 @@ OSE [24.22]
 
 * La clé de configuration export-rh/exclude-statut-ose est obsolète, merci de la supprimer UNE FOIS passé en V25.
 
----
+
+# OSE 24.23 (à venir)
+
+## Nouveautés
+
+* Demandes de mise en paiement : possibilité de traiter/viser les trop-payés sur les enseignements (hetd(s) payées sur un autre régime FI/FA/FC, ou réduites après paiement), pour qu'ils ne bloquent plus les autres demandes
+* Demandes de mise en paiement : nouveau bouton « Diagnostic », qui explique ce qui peut être demandé ou non pour un intervenant, avec export PDF
+
+## Améliorations
+
+* Demandes de mise en paiement : les heures payées ou demandées en trop sont mises en évidence et résumées en haut de la page
+* Demandes de mise en paiement par lot : les intervenants avec des heures en trop sont listés à part, à traiter depuis leur fiche
+
+## Corrections
+
+* Demandes de mise en paiement : il n'est plus possible de dépasser les heures restant à payer avec « Demander tous les paiements » ou les demandes par lot
+* Demandes de mise en paiement : les enseignements hors établissement ne sont plus fusionnés en une seule ligne
+* Connexion CAS/LDAP : correction de l'erreur sur le paramètre `UID_FILTER`, apparue en 24.22 (#68786)
+* La commande `ose update` vide le cache avant de mettre à jour la base de données
+
+## Notes de mise à jour
+
+* Le traitement des trop-payés est désactivé par défaut. Pour l'utiliser, activez le paramètre « Traitement des trop-payés (enseignements) » (Administration / Paramètres généraux) et attribuez le nouveau privilège « Traiter les trop-payés » (Mises en paiement)
+* Le bouton « Diagnostic » nécessite le privilège « Détail des calculs de mises en paiement »
+* :warning: Ne marquez un trop-payé comme traité que s'il est réglé par ailleurs (remboursement par exemple) : il ne sera plus déduit des heures restant à payer
+
+
 # OSE 24.22 (03/12/2026)
 
 ## Nouveautés

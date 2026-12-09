@@ -2,6 +2,7 @@
 
 namespace OffreFormation\Form;
 
+use Administration\Form\ChampsAutres;
 use Administration\Service\ParametresServiceAwareTrait;
 use Application\Form\AbstractForm;
 use Application\Service\Traits\ContextServiceAwareTrait;
@@ -116,23 +117,23 @@ class EtapeSaisie extends AbstractForm
             'type'       => 'Select',
         ]);
 
-        /** Hack pour formule ASSAS : @todo à remplacer par une vraie gestion des champs autres */
+        // Seuls les champs autres dont le libellé est paramétré sont proposés
+        ChampsAutres::add($this, 'etape');
+
+        /** Hack pour formule ASSAS : autre1 (« Diplôme national ») est toujours proposé sous forme de liste Oui/Non */
         $formuleId = (int)$this->getServiceParametres()->get('formule');
-        if (29 == $formuleId){ // formule d'ASSAS
+        if (29 == $formuleId) { // formule d'ASSAS
+            if ($this->has('autre1')) {
+                $this->remove('autre1');
+            }
             $this->add([
-                'type'       => 'Select',
-                'name'       => 'autre1',
-                'options'    => [
-                    'label' => 'Diplôme national',
+                'type'    => 'Select',
+                'name'    => 'autre1',
+                'options' => [
+                    'label'         => ChampsAutres::libelles('etape')[1] ?? 'Diplôme national',
                     'value_options' => ['Oui' => 'Oui', 'Non' => 'Non'],
                     'empty_option'  => 'Veuillez préciser...',
                 ],
-
-            ]);
-        }else{
-            $this->add([
-                'name' => 'autre1',
-                'type' => 'Hidden',
             ]);
         }
 
@@ -264,7 +265,7 @@ class EtapeSaisie extends AbstractForm
      */
     public function getInputFilterSpecification()
     {
-        return [
+        return ChampsAutres::inputFilterSpecification($this) + [
             'code'                => [
                 'required' => true,
             ],
@@ -330,7 +331,7 @@ class EtapeSaisieHydrator implements HydratorInterface
         if (array_key_exists('domaineFonctionnel', $data)) {
             $object->setDomaineFonctionnel($this->getServiceDomaineFonctionnel()->get($data['domaineFonctionnel']));
         }
-        $object->setAutre1($data['autre1']);
+        ChampsAutres::hydrate($data, $object);
 
         return $object;
     }
@@ -355,8 +356,7 @@ class EtapeSaisieHydrator implements HydratorInterface
             'specifiqueEchanges' => $object->getSpecifiqueEchanges() ? '1' : '0',
             'structure'           => ($s = $object->getStructure()) ? $s->getId() : null,
             'domaineFonctionnel' => ($s = $object->getDomaineFonctionnel()) ? $s->getId() : null,
-            'autre1' => $object->getAutre1(),
-        ];
+        ] + ChampsAutres::extract($object);
 
         return $data;
     }

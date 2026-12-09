@@ -55,6 +55,31 @@ class Parametre implements HistoriqueAwareInterface
     const DOC_INTERVENANT_ETUDIANTS  = 'doc-intervenant-etudiants';
 
 
+    /**
+     * Entités disposant de champs autres (AUTRE_1 à AUTRE_5) : préfixe des paramètres de libellé => titre du bloc
+     * Les paramètres sont nommés <prefixe>_autre_<numero>_libelle
+     */
+    const CHAMPS_AUTRES = [
+        'discipline'                 => 'Disciplines',
+        'statut_intervenant'         => 'Statuts des intervenants',
+        'intervenant'                => 'Intervenants',
+        'structure'                  => 'Structures',
+        'type_formation'             => 'Types de formation',
+        'etape'                      => 'Étapes (formations)',
+        'element_pedagogique'        => 'Éléments pédagogiques',
+        'fonction_referentiel'       => 'Fonctions référentielles',
+        'motif_modification_service' => 'Motifs de modification de service dû',
+    ];
+    const CHAMPS_AUTRES_NOMBRE = 5;
+
+
+
+    public static function champAutreLibelle(string $prefixe, int $numero): string
+    {
+        return $prefixe . '_autre_' . $numero . '_libelle';
+    }
+
+
     /* Disciplines */
     const DISCIPLINE_AUTRE_1_LIBELLE = 'discipline_autre_1_libelle';
     const DISCIPLINE_AUTRE_2_LIBELLE = 'discipline_autre_2_libelle';
@@ -69,6 +94,62 @@ class Parametre implements HistoriqueAwareInterface
     const STATUT_INTERVENANT_AUTRE_3_LIBELLE = 'statut_intervenant_autre_3_libelle';
     const STATUT_INTERVENANT_AUTRE_4_LIBELLE = 'statut_intervenant_autre_4_libelle';
     const STATUT_INTERVENANT_AUTRE_5_LIBELLE = 'statut_intervenant_autre_5_libelle';
+
+
+    /* Champs autres : Intervenants */
+    const INTERVENANT_AUTRE_1_LIBELLE = 'intervenant_autre_1_libelle';
+    const INTERVENANT_AUTRE_2_LIBELLE = 'intervenant_autre_2_libelle';
+    const INTERVENANT_AUTRE_3_LIBELLE = 'intervenant_autre_3_libelle';
+    const INTERVENANT_AUTRE_4_LIBELLE = 'intervenant_autre_4_libelle';
+    const INTERVENANT_AUTRE_5_LIBELLE = 'intervenant_autre_5_libelle';
+
+
+    /* Champs autres : Structures */
+    const STRUCTURE_AUTRE_1_LIBELLE = 'structure_autre_1_libelle';
+    const STRUCTURE_AUTRE_2_LIBELLE = 'structure_autre_2_libelle';
+    const STRUCTURE_AUTRE_3_LIBELLE = 'structure_autre_3_libelle';
+    const STRUCTURE_AUTRE_4_LIBELLE = 'structure_autre_4_libelle';
+    const STRUCTURE_AUTRE_5_LIBELLE = 'structure_autre_5_libelle';
+
+
+    /* Champs autres : Types de formation */
+    const TYPE_FORMATION_AUTRE_1_LIBELLE = 'type_formation_autre_1_libelle';
+    const TYPE_FORMATION_AUTRE_2_LIBELLE = 'type_formation_autre_2_libelle';
+    const TYPE_FORMATION_AUTRE_3_LIBELLE = 'type_formation_autre_3_libelle';
+    const TYPE_FORMATION_AUTRE_4_LIBELLE = 'type_formation_autre_4_libelle';
+    const TYPE_FORMATION_AUTRE_5_LIBELLE = 'type_formation_autre_5_libelle';
+
+
+    /* Champs autres : Étapes (formations) */
+    const ETAPE_AUTRE_1_LIBELLE = 'etape_autre_1_libelle';
+    const ETAPE_AUTRE_2_LIBELLE = 'etape_autre_2_libelle';
+    const ETAPE_AUTRE_3_LIBELLE = 'etape_autre_3_libelle';
+    const ETAPE_AUTRE_4_LIBELLE = 'etape_autre_4_libelle';
+    const ETAPE_AUTRE_5_LIBELLE = 'etape_autre_5_libelle';
+
+
+    /* Champs autres : Éléments pédagogiques */
+    const ELEMENT_PEDAGOGIQUE_AUTRE_1_LIBELLE = 'element_pedagogique_autre_1_libelle';
+    const ELEMENT_PEDAGOGIQUE_AUTRE_2_LIBELLE = 'element_pedagogique_autre_2_libelle';
+    const ELEMENT_PEDAGOGIQUE_AUTRE_3_LIBELLE = 'element_pedagogique_autre_3_libelle';
+    const ELEMENT_PEDAGOGIQUE_AUTRE_4_LIBELLE = 'element_pedagogique_autre_4_libelle';
+    const ELEMENT_PEDAGOGIQUE_AUTRE_5_LIBELLE = 'element_pedagogique_autre_5_libelle';
+
+
+    /* Champs autres : Fonctions référentielles */
+    const FONCTION_REFERENTIEL_AUTRE_1_LIBELLE = 'fonction_referentiel_autre_1_libelle';
+    const FONCTION_REFERENTIEL_AUTRE_2_LIBELLE = 'fonction_referentiel_autre_2_libelle';
+    const FONCTION_REFERENTIEL_AUTRE_3_LIBELLE = 'fonction_referentiel_autre_3_libelle';
+    const FONCTION_REFERENTIEL_AUTRE_4_LIBELLE = 'fonction_referentiel_autre_4_libelle';
+    const FONCTION_REFERENTIEL_AUTRE_5_LIBELLE = 'fonction_referentiel_autre_5_libelle';
+
+
+    /* Champs autres : Motifs de modification de service dû */
+    const MOTIF_MODIFICATION_SERVICE_AUTRE_1_LIBELLE = 'motif_modification_service_autre_1_libelle';
+    const MOTIF_MODIFICATION_SERVICE_AUTRE_2_LIBELLE = 'motif_modification_service_autre_2_libelle';
+    const MOTIF_MODIFICATION_SERVICE_AUTRE_3_LIBELLE = 'motif_modification_service_autre_3_libelle';
+    const MOTIF_MODIFICATION_SERVICE_AUTRE_4_LIBELLE = 'motif_modification_service_autre_4_libelle';
+    const MOTIF_MODIFICATION_SERVICE_AUTRE_5_LIBELLE = 'motif_modification_service_autre_5_libelle';
 
 
     /* Contrat */

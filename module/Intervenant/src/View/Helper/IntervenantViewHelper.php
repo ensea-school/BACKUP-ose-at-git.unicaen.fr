@@ -102,6 +102,11 @@ class IntervenantViewHelper extends AbstractHtmlElement
             ],
         ];
 
+        // Champs autres : uniquement ceux dont le libellé est paramétré
+        if ($autres = \Administration\Form\ChampsAutres::fiche($entity, 'intervenant')) {
+            $vars['autres'] = $autres;
+        }
+
         $canViewAdresseIntervenant = $this->getView()->isAllowed(Privileges::getResourceId(Privileges::INTERVENANT_ADRESSE));
         if (!$canViewAdresseIntervenant) {
             unset($vars['coordonnees']);

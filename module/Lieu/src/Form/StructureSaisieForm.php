@@ -3,6 +3,7 @@
 namespace Lieu\Form;
 
 use Paiement\Entity\Db\DomaineFonctionnel;
+use Administration\Form\ChampsAutres;
 use Application\Form\AbstractForm;
 use Laminas\Form\FormInterface;
 use Lieu\Entity\Db\AdresseNumeroCompl;
@@ -31,7 +32,8 @@ class StructureSaisieForm extends AbstractForm
 
     public function init()
     {
-        $ignore = ['autre', 'autre1', 'autre2', 'autre3', 'autre4', 'autre5','source'];
+        // Seuls les champs autres dont le libellé est paramétré sont proposés
+        $ignore = array_merge(['autre', 'source'], ChampsAutres::ignores('structure'));
 
         $this->spec(Structure::class, $ignore);
         $this->spec(['structure' => ['type' => \Lieu\Form\Element\Structure::class, 'input' => ['required' => false]]]);
@@ -67,7 +69,7 @@ class StructureSaisieForm extends AbstractForm
             'adressePays'               => 'Pays',
             'centreCoutDefault'         => 'Centre de coût par défaut',
             'domaineFonctionnelDefault' => 'Domaine fonctionnel par défaut',
-        ]);
+        ] + ChampsAutres::labels('structure'));
 
         $this->get('structure')->setEmptyOption('- Structure racine -');
 

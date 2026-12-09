@@ -26,6 +26,14 @@ echo $this->form()->openTag($form); ?>
     </div>
 </div>
 
+<div class="row">
+    <?php for ($i = 1; $i <= 5; $i++): if ($form->has('autre' . $i)): ?>
+        <div class="col-md-6">
+            <?= $this->formControlGroup($form->get('autre' . $i)); ?>
+        </div>
+    <?php endif; endfor; ?>
+</div>
+
 <?= $this->formControlGroup($form->get('security')); ?>
 <?= $this->formSubmit($form->get('submit')); ?>
 <?= $this->form()->closeTag(); ?>

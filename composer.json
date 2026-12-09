@@ -9,7 +9,7 @@
     }
   ],
   "require": {
-    "php": ">=8.2",
+    "php": ">=8.4",
     "laminas/laminas-cli": "1.11.*",
     "symfony/process": "7.4.*",
     "symfony/http-foundation": "7.4.*",

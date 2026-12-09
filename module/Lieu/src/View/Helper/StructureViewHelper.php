@@ -47,6 +47,9 @@ class StructureViewHelper extends AbstractHtmlElement
             "Adresse" => '<pre>'.$entity->getAdresse(false).'</pre>',
         ];
 
+        // Champs autres : uniquement ceux dont le libellé est paramétré
+        $vars += \Administration\Form\ChampsAutres::fiche($entity, 'structure');
+
         $html = "<dl class=\"structure dl-horizontal\">\n";
         foreach ($vars as $key => $value) {
             $html .= "\t<dt>$key :</dt><dd>$value</dd>\n";

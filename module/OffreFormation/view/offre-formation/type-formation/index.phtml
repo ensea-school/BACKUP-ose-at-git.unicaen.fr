@@ -7,6 +7,7 @@
  * @var $this  \Application\View\Renderer\PhpRenderer
  */
 
+use Administration\Form\ChampsAutres;
 use Application\Provider\Privileges;
 
 function affBooleen($flg)
@@ -17,6 +18,9 @@ function affBooleen($flg)
 
 $this->headTitle()->append("Gestion des types de formations");
 $canEdit = $this->isAllowed(Privileges::getResourceId(Privileges::ODF_TYPE_FORMATION_EDITION));
+
+// Champs autres : une colonne par champ dont le libellé est paramétré
+$champsAutres = ChampsAutres::libelles('type_formation');
 echo $this->messenger()->addCurrentMessagesFromFlashMessenger();
 ?>
 
@@ -52,6 +56,9 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger();
                             <th style="text-align: center" width="20%">Libellé court</th>
                             <th style="text-align: center" width="60%">Libellé long</th>
                             <th style="text-align: center">Source</th>
+                            <?php foreach ($champsAutres as $champAutre): ?>
+                                <th><?= $this->escapeHtml($champAutre) ?></th>
+                            <?php endforeach; ?>
                             <?php if ($canEdit): ?>
                                 <th style="text-align: center">Actions</th>
                             <?php endif; ?>
@@ -63,6 +70,9 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger();
                                 <td style=""><?= $typeFormation->getLibelleCourt(); ?></td>
                                 <td><?= $typeFormation->getLibelleLong(); ?></td>
                                 <td style="text-align: center"><?= $typeFormation->getSource()->getLibelle(); ?></td>
+                                <?php foreach (array_keys($champsAutres) as $numero): ?>
+                                    <td><?= $this->escapeHtml((string)$typeFormation->getAutre($numero)) ?></td>
+                                <?php endforeach; ?>
                                 <?php if ($canEdit): ?>
                                     <td style="text-align: center">
                                         <a class="ajax-modal" data-event="type-formation-edition"
@@ -106,6 +116,9 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger();
                 <th style="text-align: center" width="20%">Libellé court</th>
                 <th style="text-align: center" width="60%">Libellé long</th>
                 <th style="text-align: center">Source</th>
+                <?php foreach ($champsAutres as $champAutre): ?>
+                    <th><?= $this->escapeHtml($champAutre) ?></th>
+                <?php endforeach; ?>
                 <?php if ($canEdit): ?>
                     <th style="text-align: center">Actions</th>
                 <?php endif; ?>
@@ -117,6 +130,9 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger();
                     <td><?= $typeFormationWithoutGroupe->getLibelleCourt(); ?></td>
                     <td><?= $typeFormationWithoutGroupe->getLibelleLong(); ?></td>
                     <td style="text-align: center"><?= $typeFormationWithoutGroupe->getSource()->getLibelle(); ?></td>
+                    <?php foreach (array_keys($champsAutres) as $numero): ?>
+                        <td><?= $this->escapeHtml((string)$typeFormationWithoutGroupe->getAutre($numero)) ?></td>
+                    <?php endforeach; ?>
                     <?php if ($canEdit): ?>
                         <td style="text-align: center">
                             <a class="ajax-modal" data-event="type-formation-edition"

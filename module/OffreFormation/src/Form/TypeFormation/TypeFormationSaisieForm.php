@@ -2,6 +2,7 @@
 
 namespace OffreFormation\Form\TypeFormation;
 
+use Administration\Form\ChampsAutres;
 use Application\Form\AbstractForm;
 use Application\Service\Traits\SourceServiceAwareTrait;
 use Laminas\Form\FormInterface;
@@ -24,12 +25,14 @@ class TypeFormationSaisieForm extends AbstractForm
 
     public function init ()
     {
-        $ignore = ['autre', 'autre1', 'autre2', 'autre3', 'autre4', 'autre5','source'];
+        // Seuls les champs autres dont le libellé est paramétré sont proposés
+        $ignore = array_merge(['autre', 'source'], ChampsAutres::ignores('type_formation'));
         $this->spec(TypeFormation::class, $ignore);
         $this->build();
 
         $this->get('libelleCourt')->setLabel('Libellé court');
         $this->get('libelleLong')->setLabel('Libellé long');
+        $this->setLabels(ChampsAutres::labels('type_formation'));
         $this->setValueOptions('groupe', $this->getServiceGroupeTypeFormation()->getList());
 
         $this->addSecurity();

@@ -63,6 +63,7 @@ OSE [24.22]
 
 * Demandes de mise en paiement : les heures payées ou demandées en trop sont mises en évidence et résumées en haut de la page
 * Demandes de mise en paiement par lot : les intervenants avec des heures en trop sont listés à part, à traiter depuis leur fiche
+* Plafond 14 : contrôle du cumul des heures saisies par l’ensemble des intervenants afin de garantir le respect de la charge d’enseignement.
 
 ## Corrections
 
@@ -76,6 +77,7 @@ OSE [24.22]
 * Le traitement des trop-payés est désactivé par défaut. Pour l'utiliser, activez le paramètre « Traitement des trop-payés (enseignements) » (Administration / Paramètres généraux) et attribuez le nouveau privilège « Traiter les trop-payés » (Mises en paiement)
 * Le bouton « Diagnostic » nécessite le privilège « Détail des calculs de mises en paiement »
 * :warning: Ne marquez un trop-payé comme traité que s'il est réglé par ailleurs (remboursement par exemple) : il ne sera plus déduit des heures restant à payer
+* Les plafonds ne se mettent pas à jour pour préserver vos potentiels modifications. Le plafond 14 à évoluer, il faut donc apporter vous même la modification dans administration > plafond, en copiant/collant le plafond 14 : https://git.unicaen.fr/open-source/OSE/-/blob/b24/data/plafonds-sql/14.sql?ref_type=heads
 
 
 # OSE 24.22 (03/12/2026)

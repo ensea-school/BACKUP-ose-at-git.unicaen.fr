@@ -41,13 +41,14 @@ class ContratProcess implements ProcessInterface
 
     private int $parametreTauxRemuId;
 
-    private float $parametreTauxCongesPayes = 0.1;
-
     /** @var array|Contrat[][] */
     private array $intervenants = [];
 
     /** @var array<int, int|null> */
     private array $tauxRemuStatuts = [];
+
+    /** @var array<int, float|null> Taux de congés payés des missions, par intervenant (issu du statut) */
+    private array $tauxCongesPayesParIntervenant = [];
 
     private array $tblData = [];
 
@@ -93,10 +94,10 @@ class ContratProcess implements ProcessInterface
         $this->parametreMis             = $parametres->get(Parametre::CONTRAT_MIS);
         $this->parametreFranchissement  = $parametres->get(Parametre::CONTRAT_REGLE_FRANCHISSEMENT);
         $this->parametreTauxRemuId      = (int)$parametres->get(Parametre::TAUX_REMU);
-        $this->parametreTauxCongesPayes = (float)$parametres->get(Parametre::TAUX_CONGES_PAYES);
 
         $this->intervenants   = [];
         $this->tauxRemuStatuts = [];
+        $this->tauxCongesPayesParIntervenant = [];
     }
 
 
@@ -162,6 +163,7 @@ class ContratProcess implements ProcessInterface
 
         // Le taux du statut doit aussi être disponible pour les projets créés depuis les volumes horaires.
         $this->tauxRemuStatuts[$contrat->intervenantId] = (int)($data['taux_remu_id'] ?? 0) ?: null;
+        $this->tauxCongesPayesParIntervenant[$contrat->intervenantId] = stringToFloat($data['mission_taux_conges_payes'] ?? null);
     }
 
 
@@ -750,7 +752,7 @@ class ContratProcess implements ProcessInterface
     public function calculTauxCongesPayes(Contrat $contrat): void
     {
         if ($contrat->isMission) {
-            $contrat->tauxCongesPayes = $this->parametreTauxCongesPayes;
+            $contrat->tauxCongesPayes = $this->tauxCongesPayesParIntervenant[$contrat->intervenantId] ?? 0.0;
         } else {
             $contrat->tauxCongesPayes = 0;
         }

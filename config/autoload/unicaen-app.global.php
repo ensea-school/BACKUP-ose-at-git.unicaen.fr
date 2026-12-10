@@ -38,6 +38,8 @@ return [
                 'STRUCTURES_BASE_DN'              => $conf['ldap']['structuresBaseDN'] ?? null,
             ],
             'filters'     => [
+                // Utilisé par unicaen/authentification (>= 8) à la place de LOGIN_FILTER lorsque loginAttribute vaut 'uid'
+                'UID_FILTER'                   => '(uid=%s)',
                 'LOGIN_FILTER'                 => '(' . ($conf['ldap']['loginAttribute'] ?? null) . '=%s)',
                 'LOGIN_OR_NAME_FILTER'         => '(|(' . ($conf['ldap']['loginAttribute'] ?? null) . '=%s)(cn=%s*))',
                 'FILTER_STRUCTURE_DN'          => '(%s)',

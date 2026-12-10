@@ -45,6 +45,13 @@ echo $this->form()->openTag($form);
             <?= $this->formControlGroup($form->get('affAdresseContrat')) ?>
         </div>
     </div>
+    <div class="row">
+        <?php for ($i = 1; $i <= 5; $i++): if ($form->has('autre' . $i)): ?>
+            <div class="col-md-6">
+                <?= $this->formControlGroup($form->get('autre' . $i)) ?>
+            </div>
+        <?php endif; endfor; ?>
+    </div>
 
 
     <div class="card bg-default">

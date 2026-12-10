@@ -68,16 +68,18 @@
                 <div v-for="etape in feuilleDeRoute" :key="etape.code"
                      class="fdr-etape"
                      :class="{
-                         'fdr-etape-bloquee': !etape.atteignable,
+                         'fdr-etape-bloquee': !etape.atteignable && !etape.lectureSeule,
                          'fdr-etape-courante': etape.courante,
                          'fdr-etape-faite': etape.realisationPourc == 100,
+                         'fdr-etape-lecture-seule': etape.lectureSeule,
                      }"
                      :title="formatWhyNonAtteignable(etape)">
 
                     <div class="fdr-etape-header">
                         <!-- Numéro d'étape -->
                         <span class="fdr-numero">
-                            <i v-if="!etape.atteignable && etape.realisationPourc < 100" class="fas fa-lock"></i>
+                            <i v-if="etape.lectureSeule" class="fas fa-eye"></i>
+                            <i v-else-if="!etape.atteignable && etape.realisationPourc < 100" class="fas fa-lock"></i>
                             <template v-else>{{ etape.numero }}</template>
                         </span>
 
@@ -99,6 +101,11 @@
                             <span v-if="etape.courante" class="badge badge-warning fdr-badge"
                                   title="Prochaine étape à réaliser">
                                 <i class="fas fa-location-dot"></i> Étape en cours
+                            </span>
+
+                            <span v-if="etape.lectureSeule" class="badge fdr-badge fdr-badge-lecture-seule"
+                                  title="Consultable uniquement : des données ont déjà été saisies, mais toutes les contraintes du workflow ne sont pas remplies">
+                                <i class="fas fa-eye"></i> Lecture seule
                             </span>
 
                             <span v-if="etape.realisationPourc == 100" class="badge badge-success fdr-badge" title="Fait">
@@ -128,7 +135,10 @@
                     <div v-if="etapeHasStructures(etape) && isDepliee(etape)" class="fdr-etape-body">
                         <div class="fdr-structures-titre">Détail par composante</div>
                         <div v-for="etapeStructure in etape.structures" class="fdr-structure"
-                             :class="{ 'fdr-structure-bloquee': !etapeStructure.atteignable }"
+                             :class="{
+                                 'fdr-structure-bloquee': !etapeStructure.atteignable && !etapeStructure.lectureSeule,
+                                 'fdr-structure-lecture-seule': etapeStructure.lectureSeule,
+                             }"
                              :title="formatWhyNonAtteignable(etapeStructure)">
                             <i class="fas fa-building fdr-structure-icone"></i>
                             <div class="fdr-structure-libelle">
@@ -140,6 +150,10 @@
                                 </span>
                             </div>
 
+                            <span v-if="etapeStructure.lectureSeule" class="badge fdr-badge fdr-badge-lecture-seule"
+                                  title="Consultable uniquement : toutes les contraintes du workflow ne sont pas remplies">
+                                <i class="fas fa-eye"></i> Lecture seule
+                            </span>
                             <span v-if="etapeStructure.realisationPourc == 100" class="badge badge-success fdr-badge">
                                 <i class="fas fa-check"></i> Fait
                             </span>
@@ -256,7 +270,7 @@ const formatWhyNonAtteignable = (etape) => {
         return "";
     }
 
-    let explication = "Non atteignable :";
+    let explication = etape.lectureSeule ? "En lecture seule :" : "Non atteignable :";
 
     for (const index in etape.whyNonAtteignable) {
         explication += "\n    - " + etape.whyNonAtteignable[index];
@@ -602,6 +616,18 @@ onMounted(() => {
     color: #9e9e9e;
 }
 
+/* Lecture seule : consultable (des données existent) mais non modifiable, les contraintes du workflow n'étant pas remplies */
+.fdr-etape-lecture-seule {
+    border-left-color: #f2c94c;
+    background: #fffbeb;
+}
+
+.fdr-etape-lecture-seule .fdr-numero {
+    background: #f2c94c;
+    color: #5c4500;
+    font-size: .65rem;
+}
+
 /* En-tête */
 .fdr-etape-header {
     display: flex;
@@ -696,6 +722,11 @@ onMounted(() => {
 .fdr-badge.badge-success   { color: #0d6832; }
 .fdr-badge.badge-warning   { color: #73510d; }
 
+.fdr-badge-lecture-seule {
+    background: #fdf0c2;
+    color: #5c4500;
+}
+
 .fdr-action {
     display: inline-flex;
     align-items: center;
@@ -767,6 +798,11 @@ onMounted(() => {
 
 .fdr-structure-bloquee .fdr-structure-libelle {
     color: #9e9e9e;
+}
+
+.fdr-structure-lecture-seule {
+    background: #fffbeb;
+    border-left: 3px solid #f2c94c;
 }
 
 @media (max-width: 768px) {

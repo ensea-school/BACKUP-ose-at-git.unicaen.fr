@@ -21,7 +21,7 @@
                 <div class="row">
 
 
-                    <div v-if="!prime.declaration" class="col-md-6">
+                    <div v-if="!prime.declaration && !lectureSeule" class="col-md-6">
 
                         <div class="card text-dark bg-light">
                             <div class="card-header">
@@ -58,7 +58,7 @@
 
                             </div>
                             <div class="card-footer" style="text-align:right;">
-                                <a v-if="prime.declaration && !prime.validation && !prime.dateRefus"
+                                <a v-if="prime.declaration && !prime.validation && !prime.dateRefus && !lectureSeule"
                                    :href="supprimerUrl"
                                    class="btn btn-danger"
                                    title="Supprimer"
@@ -185,6 +185,8 @@ export default {
         numero: {required: false},
         intervenant: {required: true},
         canGerer: {type: Boolean, required: false},
+        // Étape en lecture seule (contraintes du workflow non remplies) : aucune action
+        lectureSeule: {type: Boolean, required: false, default: false},
 
     },
     data()

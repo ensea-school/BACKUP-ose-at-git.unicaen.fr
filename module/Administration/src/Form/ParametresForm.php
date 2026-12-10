@@ -93,85 +93,17 @@ class ParametresForm extends AbstractForm
                        ],
                    ]);
 
-        $this->add([
-                       'name'    => 'discipline_autre_1_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 1',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'discipline_autre_2_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 2',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'discipline_autre_3_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 3',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'discipline_autre_4_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 4',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'discipline_autre_5_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 5',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'statut_intervenant_autre_1_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 1',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'statut_intervenant_autre_2_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 2',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'statut_intervenant_autre_3_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 3',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'statut_intervenant_autre_4_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 4',
-                       ],
-                   ]);
-
-        $this->add([
-                       'name'    => 'statut_intervenant_autre_5_libelle',
-                       'type'    => 'Text',
-                       'options' => [
-                           'label' => 'Libellé du champ autre 5',
-                       ],
-                   ]);
+        foreach (array_keys(Parametre::CHAMPS_AUTRES) as $prefixe) {
+            for ($i = 1; $i <= Parametre::CHAMPS_AUTRES_NOMBRE; $i++) {
+                $this->add([
+                               'name'    => Parametre::champAutreLibelle($prefixe, $i),
+                               'type'    => 'Text',
+                               'options' => [
+                                   'label' => 'Libellé du champ autre ' . $i,
+                               ],
+                           ]);
+            }
+        }
 
         $this->add([
                        'type'       => 'Select',
@@ -505,21 +437,6 @@ class ParametresForm extends AbstractForm
                        ],
                    ]);
         $this->setValueOptions('taux-remu', 'SELECT t FROM ' . TauxRemu::class . ' t WHERE t.histoDestruction IS NULL ORDER BY t.libelle');
-
-        $this->add([
-                       'type'       => 'Text',
-                       'name'       => 'taux_conges_payes',
-                       'options'    => [
-                           'label'  => "Taux pour prise en compte des congés payés",
-                           'suffix' => '%',
-                       ],
-                       'attributes' => [
-                           'class' => 'input-sm',
-                           'step'  => 'any',
-                           'min'   => 0,
-                           'max'   => 1,
-                       ],
-                   ]);
 
         $this->add([
                        'name'    => 'indicateur_email_expediteur',

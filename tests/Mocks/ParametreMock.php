@@ -2,7 +2,7 @@
 
 namespace tests\Mocks;
 
-use Application\Service\ParametresService;
+use Administration\Service\ParametresService;
 
 class ParametreMock extends ParametresService
 {

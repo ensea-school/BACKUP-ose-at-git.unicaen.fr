@@ -32,7 +32,6 @@ abstract class TblContratTestCase extends OseTestCase
             Parametre::CONTRAT_ENS                  => Parametre::CONTRAT_ENS_COMPOSANTE,
             Parametre::CONTRAT_REGLE_FRANCHISSEMENT => Parametre::CONTRAT_FRANCHI_DATE_RETOUR,
             Parametre::TAUX_REMU                    => 1,
-            Parametre::TAUX_CONGES_PAYES            => 0.1,
         ];
 
         $c =\Unicaen\Framework\Application\Application::getInstance()->container()->get(TableauBordService::class);

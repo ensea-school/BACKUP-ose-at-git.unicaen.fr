@@ -2,6 +2,7 @@
 
 namespace Referentiel\Form;
 
+use Administration\Form\ChampsAutres;
 use Application\Form\AbstractForm;
 use Application\Service\Traits\ContextServiceAwareTrait;
 use Laminas\Form\Element\Csrf;
@@ -107,6 +108,9 @@ class FonctionReferentielSaisieForm extends AbstractForm
             'type'    => 'Checkbox',
         ]);
 
+        // Seuls les champs autres dont le libellé est paramétré sont proposés
+        ChampsAutres::add($this, 'fonction_referentiel');
+
         $this->add(new Csrf('security'));
         $this->add([
             'name'       => 'submit',
@@ -167,7 +171,7 @@ class FonctionReferentielSaisieForm extends AbstractForm
      */
     public function getInputFilterSpecification()
     {
-        return [
+        return ChampsAutres::inputFilterSpecification($this) + [
             'parent'              => [
                 'required' => false,
             ],
@@ -222,6 +226,7 @@ class FonctionReferentielHydrator implements HydratorInterface
 
         $object->setEtapeRequise($data['etape-requise']);
         $object->setServiceStatutaire($data['service-statutaire']);
+        ChampsAutres::hydrate($data, $object);
 
         return $object;
     }
@@ -247,7 +252,7 @@ class FonctionReferentielHydrator implements HydratorInterface
             'structure'           => ($s = $object->getStructure()) ? $s->getId() : null,
             'etape-requise'       => $object->isEtapeRequise(),
             'service-statutaire'  => $object->isServiceStatutaire(),
-        ];
+        ] + ChampsAutres::extract($object);
 
         return $data;
     }

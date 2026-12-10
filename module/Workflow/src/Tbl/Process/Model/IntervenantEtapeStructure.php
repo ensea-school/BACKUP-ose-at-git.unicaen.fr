@@ -13,6 +13,9 @@ class IntervenantEtapeStructure
     public float $realisation = 0;
     public array $whyNonAtteignable = [];
 
+    /** Non atteignable car au moins une de ses dépendances n'est pas remplie (et non par absence de données) */
+    public bool $bloqueParDependance = false;
+
 
 
     public function isFranchi(): bool

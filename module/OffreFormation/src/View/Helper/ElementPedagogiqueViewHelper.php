@@ -76,6 +76,9 @@ class ElementPedagogiqueViewHelper extends AbstractHtmlElement
             $vars["Formation"] = $entity->getEtape();
         }
 
+        // Champs autres : uniquement ceux dont le libellé est paramétré
+        $vars += \Administration\Form\ChampsAutres::fiche($entity, 'element_pedagogique');
+
         $html = "<dl class=\"element dl-horizontal\">\n";
         foreach ($vars as $key => $value) {
             $html .= "\t<dt>$key :</dt><dd>$value</dd>\n";

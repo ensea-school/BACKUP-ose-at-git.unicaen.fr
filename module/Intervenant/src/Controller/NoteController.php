@@ -149,8 +149,9 @@ class NoteController extends AbstractController
                 $mail->subject($subject);
                 $mail->text($content);
                 $mail->html($content);
-                if (!empty($copy)) {
-                    $mail->cc($copy);
+                $copies = array_filter(array_map('trim', explode(';', (string)$copy)));
+                if (!empty($copies)) {
+                    $mail->bcc(...$copies);
                 }
                 $this->getMailService()->send($mail);
                 //Création d'une trace de l'envoi dans les notes de l'intervenant

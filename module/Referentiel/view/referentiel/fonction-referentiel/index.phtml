@@ -4,11 +4,15 @@
  * @var $fonctionsReferentiels \Referentiel\Entity\Db\FonctionReferentiel[]
  */
 
+use Administration\Form\ChampsAutres;
 use Application\Provider\Privileges;
 
 $this->headTitle()->append("Référentiel fonctions");
 
 $canEdit = $this->isAllowed(Privileges::getResourceId(Privileges::REFERENTIEL_ADMIN_EDITION));
+
+// Champs autres : une colonne par champ dont le libellé est paramétré
+$champsAutres = ChampsAutres::libelles('fonction_referentiel');
 
 ?>
 <h1 class="page-header">Référentiel fonctions</h1>
@@ -24,6 +28,9 @@ $canEdit = $this->isAllowed(Privileges::getResourceId(Privileges::REFERENTIEL_AD
     <th>
         <abbr title="Détermine si les heures de cette fonction référentielle peuvent être comptées dans le service statutaire des intervenants ou non">Peut
             dans serv.</abbr></th>
+    <?php foreach ($champsAutres as $champAutre): ?>
+        <th><?= $this->escapeHtml($champAutre) ?></th>
+    <?php endforeach; ?>
     <?php if ($canEdit) : echo '<th>Actions</th>'; endif?>
     </thead>
     <tbody>
@@ -40,6 +47,9 @@ $canEdit = $this->isAllowed(Privileges::getResourceId(Privileges::REFERENTIEL_AD
                         class="text-success fas fa-check"></i><?php else: ?><i class="fas fa-xmark"></i><?php endif; ?>
             </td>
             <td style="text-align:center"><?= $fr->isServiceStatutaire() ? 'Oui' : 'Non' ?></td>
+            <?php foreach (array_keys($champsAutres) as $numero): ?>
+                <td><?= $this->escapeHtml((string)$fr->getAutre($numero)) ?></td>
+            <?php endforeach; ?>
             <?php if ($canEdit): ?>
                 <td style="text-align:center;width:1px;white-space: nowrap">
                     <?php if ($this->isAllowed($fr, Privileges::REFERENTIEL_ADMIN_EDITION)): ?>

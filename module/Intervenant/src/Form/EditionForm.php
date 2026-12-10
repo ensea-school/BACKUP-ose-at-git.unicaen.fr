@@ -2,6 +2,7 @@
 
 namespace Intervenant\Form;
 
+use Administration\Form\ChampsAutres;
 use Application\Filter\FloatFromString;
 use Application\Form\AbstractForm;
 use Application\Hydrator\GenericHydrator;
@@ -83,6 +84,11 @@ class EditionForm extends AbstractForm
 
     public function init()
     {
+        // Seuls les champs autres dont le libellé est paramétré sont proposés
+        foreach (array_keys(ChampsAutres::labels('intervenant')) as $champAutre) {
+            $this->hydratorElements[$champAutre] = ['type' => 'string'];
+        }
+
         $hydrator = new EditionFormHydrator($this->getServiceSource()->getEntityManager(), $this->hydratorElements);
         $hydrator->spec(Intervenant::class);
         $this->setHydrator($hydrator);
@@ -396,6 +402,8 @@ class EditionForm extends AbstractForm
                        'type' => 'Checkbox',
                    ]);
 
+        ChampsAutres::add($this, 'intervenant');
+
         $this->add([
             'name' => 'id',
             'type' => 'Hidden',
@@ -600,7 +608,7 @@ class EditionForm extends AbstractForm
      */
     public function getInputFilterSpecification()
     {
-        return [
+        return ChampsAutres::inputFilterSpecification($this) + [
             'montantIndemniteFc'           => [
                 'required' => false,
                 'filters'  => [

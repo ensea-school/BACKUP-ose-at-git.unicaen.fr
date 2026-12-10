@@ -13,7 +13,6 @@ final class CalculTermineTest extends TblContratTestCase
             Parametre::AVENANT                      => Parametre::AVENANT_AUTORISE,
             Parametre::CONTRAT_MIS                  => Parametre::CONTRAT_MIS_MISSION,
             Parametre::CONTRAT_ENS                  => Parametre::CONTRAT_ENS_GLOBAL,
-            Parametre::TAUX_CONGES_PAYES            => 0.3,
             Parametre::CONTRAT_REGLE_FRANCHISSEMENT => Parametre::CONTRAT_FRANCHI_DATE_RETOUR,
         ];
         $this->useParametres($parametres);
@@ -37,7 +36,6 @@ final class CalculTermineTest extends TblContratTestCase
             Parametre::AVENANT                      => Parametre::AVENANT_AUTORISE,
             Parametre::CONTRAT_MIS                  => Parametre::CONTRAT_MIS_MISSION,
             Parametre::CONTRAT_ENS                  => Parametre::CONTRAT_ENS_GLOBAL,
-            Parametre::TAUX_CONGES_PAYES            => 0.3,
             Parametre::CONTRAT_REGLE_FRANCHISSEMENT => Parametre::CONTRAT_FRANCHI_DATE_RETOUR,
         ];
         $this->useParametres($parametres);
@@ -61,7 +59,6 @@ final class CalculTermineTest extends TblContratTestCase
             Parametre::AVENANT                      => Parametre::AVENANT_AUTORISE,
             Parametre::CONTRAT_MIS                  => Parametre::CONTRAT_MIS_MISSION,
             Parametre::CONTRAT_ENS                  => Parametre::CONTRAT_ENS_GLOBAL,
-            Parametre::TAUX_CONGES_PAYES            => 0.3,
             Parametre::CONTRAT_REGLE_FRANCHISSEMENT => Parametre::CONTRAT_FRANCHI_DATE_RETOUR,
         ];
         $this->useParametres($parametres);
@@ -83,7 +80,6 @@ final class CalculTermineTest extends TblContratTestCase
             Parametre::AVENANT                      => Parametre::AVENANT_AUTORISE,
             Parametre::CONTRAT_MIS                  => Parametre::CONTRAT_MIS_MISSION,
             Parametre::CONTRAT_ENS                  => Parametre::CONTRAT_ENS_GLOBAL,
-            Parametre::TAUX_CONGES_PAYES            => 0.3,
             Parametre::CONTRAT_REGLE_FRANCHISSEMENT => Parametre::CONTRAT_FRANCHI_VALIDATION,
         ];
         $this->useParametres($parametres);
@@ -107,7 +103,6 @@ final class CalculTermineTest extends TblContratTestCase
             Parametre::AVENANT                      => Parametre::AVENANT_AUTORISE,
             Parametre::CONTRAT_MIS                  => Parametre::CONTRAT_MIS_MISSION,
             Parametre::CONTRAT_ENS                  => Parametre::CONTRAT_ENS_GLOBAL,
-            Parametre::TAUX_CONGES_PAYES            => 0.3,
             Parametre::CONTRAT_REGLE_FRANCHISSEMENT => Parametre::CONTRAT_FRANCHI_VALIDATION,
         ];
         $this->useParametres($parametres);
@@ -131,7 +126,6 @@ final class CalculTermineTest extends TblContratTestCase
             Parametre::AVENANT                      => Parametre::AVENANT_AUTORISE,
             Parametre::CONTRAT_MIS                  => Parametre::CONTRAT_MIS_MISSION,
             Parametre::CONTRAT_ENS                  => Parametre::CONTRAT_ENS_GLOBAL,
-            Parametre::TAUX_CONGES_PAYES            => 0.3,
             Parametre::CONTRAT_REGLE_FRANCHISSEMENT => Parametre::CONTRAT_FRANCHI_VALIDATION,
         ];
         $this->useParametres($parametres);

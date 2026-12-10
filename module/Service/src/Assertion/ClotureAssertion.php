@@ -56,10 +56,11 @@ class ClotureAssertion extends AbstractAssertion
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant);
         $wfEtape        = $feuilleDeRoute->get(WorkflowEtape::CLOTURE_REALISE);
 
+        // Action : l'étape ne doit pas être en lecture seule (contraintes du workflow remplies)
         return $this->asserts([
                                   $intervenant,
                                   $wfEtape,
-                                  $wfEtape?->isAllowed(),
+                                  $wfEtape?->isEditable(),
                               ]);
     }
 
@@ -77,11 +78,12 @@ class ClotureAssertion extends AbstractAssertion
 
         $wfEtape = $feuilleDeRoute->get(WorkflowEtape::CLOTURE_REALISE);
 
+        // Action : l'étape ne doit pas être en lecture seule (contraintes du workflow remplies)
         return $this->asserts([
                                   $hasNoDMEP,
                                   $intervenant,
                                   $wfEtape,
-                                  $wfEtape?->isAllowed(),
+                                  $wfEtape?->isEditable(),
                               ]);
     }
 

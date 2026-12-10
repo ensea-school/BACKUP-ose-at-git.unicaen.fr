@@ -43,6 +43,12 @@ class PaiementAssertion extends AbstractAssertion
             case DemandesController::class . '.getDemandesMiseEnPaiement':
                 return $this->assertEtapeAtteignable(WorkflowEtape::DEMANDE_MEP, $intervenant);
 
+            // Actions sur les demandes : l'étape doit être modifiable (pas en lecture seule)
+            case DemandesController::class . '.ajouterDemandesMiseEnPaiement':
+            case DemandesController::class . '.supprimerDemandeMiseEnPaiement':
+                return $this->assertEtapeAtteignable(WorkflowEtape::DEMANDE_MEP, $intervenant)
+                    && $this->assertEtapeEditable(WorkflowEtape::DEMANDE_MEP, $intervenant);
+
             case PaiementController::class . 'etatPaiement':
                 if ($this->getServiceContext()->getIntervenant()) return false; // pas pour les intervenants
                 return true;
@@ -55,6 +61,20 @@ class PaiementAssertion extends AbstractAssertion
         }
 
         return true;
+    }
+
+
+
+    /**
+     * Les actions de l'étape sont autorisées : toutes les contraintes du workflow sont remplies (pas de lecture seule)
+     */
+    protected function assertEtapeEditable(string $etape, ?Intervenant $intervenant, ?Structure $structure = null): bool
+    {
+        if (!$intervenant) {
+            return true;
+        }
+
+        return $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant, $structure)->get($etape)?->isEditable() ?? false;
     }
 
 

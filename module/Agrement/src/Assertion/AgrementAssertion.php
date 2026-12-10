@@ -98,6 +98,7 @@ class AgrementAssertion extends AbstractAssertion
                     $resource = Privileges::getResourceId($typeAgrement->getPrivilegeEdition());
                     if (!$this->isAllowed($resource)) return false;
                     if ($intervenant && !$this->assertTypeAgrementVisualisation($typeAgrement, $intervenant)) return false;
+                    if ($intervenant && !$this->assertTypeAgrementEditable($typeAgrement, $intervenant)) return false;
                 }
                 break;
 
@@ -116,6 +117,7 @@ class AgrementAssertion extends AbstractAssertion
                     $resource = Privileges::getResourceId($typeAgrement->getPrivilegeSuppression());
                     if (!$this->isAllowed($resource)) return false;
                     if ($intervenant && !$this->assertTypeAgrementVisualisation($typeAgrement, $intervenant)) return false;
+                    if ($intervenant && !$this->assertTypeAgrementEditable($typeAgrement, $intervenant)) return false;
                 }
                 break;
         }
@@ -132,7 +134,7 @@ class AgrementAssertion extends AbstractAssertion
 
         // Contrôle sur la structure de l'agrément : en périmètre établissement, l'étape globale peut être
         // accessible pour une composante et pas pour une autre
-        if (!$feuilleDeRoute->isAllowedPourStructure(strtolower($entity->getTypeAgrement()->getCode()), $entity->getStructure())) {
+        if (!$feuilleDeRoute->isEditablePourStructure(strtolower($entity->getTypeAgrement()->getCode()), $entity->getStructure())) {
             return false;
         }
 
@@ -154,11 +156,23 @@ class AgrementAssertion extends AbstractAssertion
 
 
 
+    /**
+     * Actions sur l'agrément : l'étape ne doit pas être en lecture seule (contraintes du workflow remplies)
+     */
+    protected function assertTypeAgrementEditable(TypeAgrement $typeAgrement, Intervenant $intervenant): bool
+    {
+        $wfEtape = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant)->get($typeAgrement->getWorkflowEtapeCode());
+
+        return $wfEtape && $wfEtape->isEditable();
+    }
+
+
+
     protected function assertAgrementSaisie(Agrement $entity): bool
     {
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($entity->getIntervenant());
 
-        if (!$feuilleDeRoute->isAllowedPourStructure($entity->getType()->getWorkflowEtapeCode(), $entity->getStructure())) {
+        if (!$feuilleDeRoute->isEditablePourStructure($entity->getType()->getWorkflowEtapeCode(), $entity->getStructure())) {
             return false;
         }
 
@@ -197,7 +211,7 @@ class AgrementAssertion extends AbstractAssertion
     {
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($entity->getIntervenant());
 
-        if (!$feuilleDeRoute->isAllowedPourStructure($entity->getType()->getWorkflowEtapeCode(), $entity->getStructure())) {
+        if (!$feuilleDeRoute->isEditablePourStructure($entity->getType()->getWorkflowEtapeCode(), $entity->getStructure())) {
             return false;
         }
 

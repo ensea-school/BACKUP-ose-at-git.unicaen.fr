@@ -32,6 +32,11 @@ class PrimeAssertion extends AbstractAssertion implements EntityManagerAwareInte
             if (!$wfEtape || !$wfEtape->isAllowed()){
                 return false;
             }
+
+            // Hors consultation, aucune action si l'étape est en lecture seule (contraintes du workflow non remplies)
+            if (!in_array($action, ['index', 'liste', 'telechargerDeclarationPrime'], true) && !$wfEtape->isEditable()) {
+                return false;
+            }
         }
 
         return true;

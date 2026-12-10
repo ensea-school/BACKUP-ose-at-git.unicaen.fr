@@ -71,6 +71,10 @@
                                         <span v-if="etape.courante" class="badge badge-warning dg-badge">
                                             <i class="fas fa-location-dot"></i> En cours
                                         </span>
+                                        <span v-if="etape.lectureSeule" class="badge dg-badge dg-badge-lecture-seule"
+                                              title="Consultable uniquement : des données ont déjà été saisies, mais toutes les contraintes du workflow ne sont pas remplies">
+                                            <i class="fas fa-eye"></i> Lecture seule
+                                        </span>
                                         <span v-if="etape.alerte" class="badge badge-danger dg-badge" title="Incohérence à vérifier">
                                             <i class="fas fa-triangle-exclamation"></i>
                                         </span>
@@ -510,6 +514,7 @@ onMounted(() => {
 .dg-badge.badge-warning   { color: #73510d; }
 .dg-badge.badge-danger    { color: #8a2232; }
 .dg-badge.badge-light     { color: #4f4f4f; }
+.dg-badge-lecture-seule   { background: #fdf0c2; color: #5c4500; }
 
 .dg-chevron {
     font-size: .75rem;

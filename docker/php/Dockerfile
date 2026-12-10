@@ -16,7 +16,7 @@ ENV PATH="/opt/unoconvert/bin:${PATH}"
 
 # Met à jour la liste des paquets
 RUN apk update
-#Nécessaire depuis php:8.2-fpm-alpine
+# Outils de compilation nécessaires aux extensions PHP
 RUN apk add --no-cache \
     autoconf \
     automake \

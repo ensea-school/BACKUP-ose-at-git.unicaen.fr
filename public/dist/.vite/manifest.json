@@ -1,18 +1,18 @@
 {
-  "_vendor--6MsnG6e.js": {
-    "file": "assets/vendor--6MsnG6e.js",
+  "_vendor-V_ewOBPh.js": {
+    "file": "assets/vendor-V_ewOBPh.js",
     "name": "vendor"
   },
   "main.js": {
-    "file": "assets/main-D_QE-OsW.js",
+    "file": "assets/main-BqxJ8_9e.js",
     "name": "main",
     "src": "main.js",
     "isEntry": true,
     "imports": [
-      "_vendor--6MsnG6e.js"
+      "_vendor-V_ewOBPh.js"
     ],
     "css": [
-      "assets/main-DCDk_0sj.css"
+      "assets/main-8NCYaaPC.css"
     ]
   }
 }

@@ -348,4 +348,64 @@ final class CalculDependancesTest extends WorkflowTestCase
         }
         $this->assertFalse(WorkflowProcess::evaluerAvancement(self::AVANCEMENT_DEBUTE, []));
     }
+
+
+
+    /**
+     * prévu -> contrat -> réalisé : le contrat est saisi et validé alors que le prévisionnel est incomplet.
+     * Le contrat est bloqué (lecture seule), et le réalisé aussi : les dépendances des dépendances doivent être remplies.
+     */
+    private function chainePrevuContratRealise(float $prevuRealisation): array
+    {
+        $p = $this->etape('p');
+        $c = $this->etape('c');
+        $r = $this->etape('r');
+        $this->dependance($c, $p, self::AVANCEMENT_INTEGRAL, Perimetre::COMPOSANTE);
+        $this->dependance($r, $c, self::AVANCEMENT_PARTIEL, Perimetre::COMPOSANTE);
+
+        return $this->calcul([
+                                 'p' => $this->ie($p, [10 => $this->etapeStructure(10, 2, 0, $prevuRealisation)]),
+                                 'c' => $this->ie($c, [10 => $this->etapeStructure(10, 1, 1, 1)]),
+                                 'r' => $this->ie($r, [10 => $this->etapeStructure(10, 1, 0, 1)]),
+                             ]);
+    }
+
+
+
+    public function testDependanceDeDependanceNonRemplieBloqueEnCascade(): void
+    {
+        $wf = $this->chainePrevuContratRealise(1); // prévisionnel à 50 %
+
+        $this->assertFalse($this->atteignable($wf, 'c', 10));
+        $this->assertFalse($this->atteignable($wf, 'r', 10));
+        // Le motif donné pour le réalisé est la cause racine : le prévisionnel
+        $this->assertSame(['Non franchie : p'], $wf['r']->structures[10]->whyNonAtteignable);
+    }
+
+
+
+    public function testDependanceDeDependanceRemplieNeBloquePas(): void
+    {
+        $wf = $this->chainePrevuContratRealise(2); // prévisionnel complet
+
+        $this->assertTrue($this->atteignable($wf, 'c', 10));
+        $this->assertTrue($this->atteignable($wf, 'r', 10));
+    }
+
+
+
+    public function testEtapePrecedenteSansDonneesNEstPasConsidereeCommeBloquee(): void
+    {
+        // Étape précédente non atteignable faute de données (et non à cause d'une dépendance) : règle inchangée
+        $c = $this->etape('c');
+        $r = $this->etape('r');
+        $this->dependance($r, $c, self::AVANCEMENT_DEBUTE, Perimetre::COMPOSANTE);
+
+        $wf = $this->calcul([
+                                'c' => $this->ie($c, [10 => $this->etapeStructure(10, 1, 0, 1, false)]),
+                                'r' => $this->ie($r, [10 => $this->etapeStructure(10, 1, 0, 0)]),
+                            ]);
+
+        $this->assertTrue($this->atteignable($wf, 'r', 10));
+    }
 }

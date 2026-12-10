@@ -76,21 +76,23 @@ class ReferentielAssertion extends AbstractAssertion
                     case Privileges::REFERENTIEL_REALISE_VALIDATION:
                     case Privileges::REFERENTIEL_PREVU_AUTOVALIDATION:
                     case Privileges::REFERENTIEL_REALISE_AUTOVALIDATION:
-                        return $this->assertValidationValidation($entity);
+                        return $this->assertValidationValidation($entity)
+                            && $this->assertValidationWorkflow($entity->getIntervenant(), $entity->getStructure(), $this->typeVolumeHoraireDuPrivilege($privilege));
                     case Privileges::REFERENTIEL_DEVALIDATION:
-                        return $this->assertValidationDevalidation($entity);
+                        return $this->assertValidationDevalidation($entity)
+                            && $this->assertValidationWorkflow($entity->getIntervenant(), $entity->getStructure(), $this->typeVolumeHoraireDeLaValidation($entity));
                 }
                 break;
             case $entity instanceof ServiceReferentiel:
                 switch ($privilege) {
                     case Privileges::REFERENTIEL_PREVU_VALIDATION:
                     case Privileges::REFERENTIEL_REALISE_VALIDATION:
-                        return $this->assertServiceReferentielValidation($entity);
+                        return $this->assertServiceReferentielValidation($entity)
+                            && $this->assertValidationWorkflow($entity->getIntervenant(), $entity->getStructure(), $this->typeVolumeHoraireDuPrivilege($privilege));
 
                     case Privileges::REFERENTIEL_PREVU_AUTOVALIDATION:
-                        return true;
                     case Privileges::REFERENTIEL_REALISE_AUTOVALIDATION:
-                        return true;
+                        return $this->assertValidationWorkflow($entity->getIntervenant(), $entity->getStructure(), $this->typeVolumeHoraireDuPrivilege($privilege));
 
                     case Privileges::REFERENTIEL_PREVU_VISUALISATION:
                         return $this->assertServiceReferentielVisualisation($entity);
@@ -108,12 +110,12 @@ class ReferentielAssertion extends AbstractAssertion
                 switch ($privilege) {
                     case Privileges::REFERENTIEL_PREVU_VALIDATION:
                     case Privileges::REFERENTIEL_REALISE_VALIDATION:
-                        return $this->assertVolumeHoraireReferentielValidation($entity);
+                        return $this->assertVolumeHoraireReferentielValidation($entity)
+                            && $this->assertValidationWorkflow($entity->getServiceReferentiel()?->getIntervenant(), $entity->getServiceReferentiel()?->getStructure(), $this->typeVolumeHoraireDuPrivilege($privilege));
 
                     case Privileges::REFERENTIEL_PREVU_AUTOVALIDATION:
-                        return true;
                     case Privileges::REFERENTIEL_REALISE_AUTOVALIDATION:
-                        return true;
+                        return $this->assertValidationWorkflow($entity->getServiceReferentiel()?->getIntervenant(), $entity->getServiceReferentiel()?->getStructure(), $this->typeVolumeHoraireDuPrivilege($privilege));
                 }
                 break;
             case $entity instanceof FonctionReferentiel:
@@ -160,9 +162,9 @@ class ReferentielAssertion extends AbstractAssertion
                 }
                 return $this->assertServiceReferentielEdition($serviceReferentiel);
             case ServiceReferentielController::class . '.initialisation':
-                return true;
+                return $this->getAssertionService()->assertEtapeEditable(WorkflowEtape::REFERENTIEL_SAISIE, $intervenant);
             case ServiceReferentielController::class . '.constatation':
-                return true;
+                return $this->getAssertionService()->assertEtapeEditable(WorkflowEtape::REFERENTIEL_SAISIE_REALISE, $intervenant);
             case ServiceReferentielController::class . '.transfertDonnees':
                 return true;
             case ServiceReferentielController::class . '.transfertExecuter':
@@ -183,6 +185,7 @@ class ReferentielAssertion extends AbstractAssertion
                                               $intervenant
                                           ),
                                       ]);
+
         }
 
         throw new UnAuthorizedException('Action de contrôleur ' . $controller . ':' . $action . ' non traitée');
@@ -261,6 +264,12 @@ class ReferentielAssertion extends AbstractAssertion
         $asserts[] = $this->getAssertionService()->assertIntervenant($serviceReferentiel->getIntervenant());
         if ($serviceReferentiel->getTypeVolumeHoraire()) {
             $asserts[] = $this->getAssertionService()->assertCampagneSaisie($serviceReferentiel->getTypeVolumeHoraire());
+            // Aucune action si l'étape de saisie est en lecture seule (contraintes du workflow non remplies)
+            $asserts[] = $this->getAssertionService()->assertEtapeEditable(
+                $serviceReferentiel->getTypeVolumeHoraire()->getWfEtapeReferentielSaisie(),
+                $serviceReferentiel->getIntervenant(),
+                $serviceReferentiel->getStructure()
+            );
         }
         $asserts[] = $this->getAssertionService()->assertCloture($serviceReferentiel->getIntervenant());
 
@@ -378,7 +387,54 @@ class ReferentielAssertion extends AbstractAssertion
             if (!$statut->getReferentielRealise()) return false;
         }
 
+        if ($edition) {
+            // Aucune action si l'étape de saisie est en lecture seule (contraintes du workflow non remplies)
+            $etape = TypeVolumeHoraire::CODE_PREVU == $typeVolumeHoraireCode
+                ? WorkflowEtape::REFERENTIEL_SAISIE
+                : WorkflowEtape::REFERENTIEL_SAISIE_REALISE;
+
+            return $this->getAssertionService()->assertEtapeEditable($etape, $intervenant);
+        }
+
         return true;
+    }
+
+
+
+    /**
+     * Aucune validation ni dévalidation si l'étape de validation est en lecture seule (contraintes du workflow non remplies)
+     */
+    protected function assertValidationWorkflow(?Intervenant $intervenant, ?Structure $structure, ?TypeVolumeHoraire $typeVolumeHoraire): bool
+    {
+        if (!$intervenant || !$typeVolumeHoraire) {
+            return true;
+        }
+
+        return $this->getAssertionService()->assertEtapeEditable($typeVolumeHoraire->getWfEtapeReferentielValidation(), $intervenant, $structure);
+    }
+
+
+
+    private function typeVolumeHoraireDuPrivilege(?string $privilege): ?TypeVolumeHoraire
+    {
+        return match ($privilege) {
+            Privileges::REFERENTIEL_PREVU_VALIDATION,
+            Privileges::REFERENTIEL_PREVU_AUTOVALIDATION   => $this->getServiceTypeVolumeHoraire()->getPrevu(),
+            Privileges::REFERENTIEL_REALISE_VALIDATION,
+            Privileges::REFERENTIEL_REALISE_AUTOVALIDATION => $this->getServiceTypeVolumeHoraire()->getRealise(),
+            default                                        => null,
+        };
+    }
+
+
+
+    private function typeVolumeHoraireDeLaValidation(Validation $validation): ?TypeVolumeHoraire
+    {
+        foreach ($validation->getVolumeHoraireReferentiel() as $volumeHoraireReferentiel) {
+            return $volumeHoraireReferentiel->getTypeVolumeHoraire();
+        }
+
+        return null;
     }
 
 

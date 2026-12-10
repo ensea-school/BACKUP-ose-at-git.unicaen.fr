@@ -17,4 +17,7 @@ APP_DIR="$(dirname "$DIR")"
 
 cd $APP_DIR;
 
+# Le cache Doctrine (adaptateur Filesystem) exige que son répertoire existe, sinon l'application ne démarre pas
+mkdir -p cache/Doctrine cache/DoctrineProxy 2>/dev/null
+
 ./vendor/bin/laminas "$@"

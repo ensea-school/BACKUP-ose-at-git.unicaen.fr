@@ -267,13 +267,13 @@ SELECT
     COALESCE(m.taux_remu_majore_id, m.taux_remu_id)
   ELSE
     m.taux_remu_id
-END                                         taux_remu_id,
-  ose_parametre.get_taux_conges_payes+1       taux_conges_payes,
-  vhm.heures                                  heures,
-  NULL                                        periode_ens_id,
-  NULL                                        periode_ens_code,
-  COALESCE(vhm.horaire_debut,m.date_debut)    horaire_debut,
-  COALESCE(vhm.horaire_fin,m.date_fin)        horaire_fin,
+END                                            taux_remu_id,
+  1 + COALESCE(si.mission_taux_conges_payes,0) taux_conges_payes,
+  vhm.heures                                   heures,
+  NULL                                         periode_ens_id,
+  NULL                                         periode_ens_code,
+  COALESCE(vhm.horaire_debut,m.date_debut)     horaire_debut,
+  COALESCE(vhm.horaire_fin,m.date_fin)         horaire_fin,
 
   mep.id                                      mise_en_paiement_id,
   mep.date_mise_en_paiement                   date_mise_en_paiement,

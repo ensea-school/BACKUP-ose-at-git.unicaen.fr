@@ -1,5 +1,5 @@
 <template>
-    <prime v-for="(prime, index) in primes" :canGerer="canGerer" :intervenant="this.intervenant"
+    <prime v-for="(prime, index) in primes" :canGerer="canGerer" :lectureSeule="lectureSeule" :intervenant="this.intervenant"
            :numero="index"
            :prime="prime"
            @reload="reload"></prime>
@@ -24,6 +24,8 @@ export default {
         numero: {type: Number, required: false},
         missionsWithoutPrime: {type: Number, required: false},
         canGerer: {type: Boolean, required: false},
+        // Étape en lecture seule (contraintes du workflow non remplies) : aucune action
+        lectureSeule: {type: Boolean, required: false, default: false},
 
     },
     data()

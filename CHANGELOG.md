@@ -1,6 +1,6 @@
 # Version stable
 
-OSE [24.20]
+OSE [24.22]
 
 
 # OSE 25 (à venir)
@@ -20,6 +20,8 @@ OSE [24.20]
 * Possibilité d'exploiter 2 états de sortie différents via le menu "Services"
 
 * Optimisation générale de l'application
+
+* Missions : le taux de congés payés des heures missions est désormais paramétrable par statut, dans le bloc "Missions". S'il est vide, aucune indemnité de congés payés n'est versée pour les missions de ce statut
 
 * Champs autres : les disciplines et les statuts disposent désormais de 5 champs "autres" (AUTRE_1 à AUTRE_5), sur le même modèle que les intervenants, étapes, éléments pédagogiques, types de formation, fonctions référentielles, motifs de modification de service dû et structures
 
@@ -41,19 +43,48 @@ OSE [24.20]
 
 * :warning: Les colonnes `CODES_CORRESP_1` à `CODES_CORRESP_4` des tables `DISCIPLINE` et `STATUT` sont renommées en `AUTRE_1` à `AUTRE_4` (une colonne `AUTRE_5` est ajoutée). Les données et les libellés paramétrés sont conservés par la mise à jour, mais **vos requêtes personnalisées** qui y font référence (vues source d'import `SRC_*`, `MV_INTERVENANT`, états de sortie, extractions...) doivent être adaptées.
 
-* Compatible avec les versions 8.3 et 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
+* Compatible avec les versions 8.4 de PHP. Vous pourrez mettre à jour OSE, puis monter en PHP8.4 après.
 
 * Pensez à installer l'extention php calendar si ce n'est pas déjà le cas.
 
+* Le paramètre général "Taux pour prise en compte des congés payés" est remplacé par un taux par statut (Administration/Statuts, bloc Missions). La mise à jour reporte automatiquement la valeur du paramètre général sur tous les statuts : le fonctionnement reste inchangé. Videz le taux sur les statuts qui ne doivent pas percevoir de congés payés, puis recalculez les tableaux de bord `paiement` et `contrat`.
+
 * La clé de configuration export-rh/exclude-statut-ose est obsolète, merci de la supprimer UNE FOIS passé en V25.
 
----
-# OSE 24.22 (à venir)
+
+# OSE 24.23 (à venir)
+
+## Nouveautés
+
+* Demandes de mise en paiement : possibilité de traiter/viser les trop-payés sur les enseignements (hetd(s) payées sur un autre régime FI/FA/FC, ou réduites après paiement), pour qu'ils ne bloquent plus les autres demandes
+* Demandes de mise en paiement : nouveau bouton « Diagnostic », qui explique ce qui peut être demandé ou non pour un intervenant, avec export PDF
+
+## Améliorations
+
+* Demandes de mise en paiement : les heures payées ou demandées en trop sont mises en évidence et résumées en haut de la page
+* Demandes de mise en paiement par lot : les intervenants avec des heures en trop sont listés à part, à traiter depuis leur fiche
+
+## Corrections
+
+* Demandes de mise en paiement : il n'est plus possible de dépasser les heures restant à payer avec « Demander tous les paiements » ou les demandes par lot
+* Demandes de mise en paiement : les enseignements hors établissement ne sont plus fusionnés en une seule ligne
+* Connexion CAS/LDAP : correction de l'erreur sur le paramètre `UID_FILTER`, apparue en 24.22 (#68786)
+* La commande `ose update` vide le cache avant de mettre à jour la base de données
+
+## Notes de mise à jour
+
+* Le traitement des trop-payés est désactivé par défaut. Pour l'utiliser, activez le paramètre « Traitement des trop-payés (enseignements) » (Administration / Paramètres généraux) et attribuez le nouveau privilège « Traiter les trop-payés » (Mises en paiement)
+* Le bouton « Diagnostic » nécessite le privilège « Détail des calculs de mises en paiement »
+* :warning: Ne marquez un trop-payé comme traité que s'il est réglé par ailleurs (remboursement par exemple) : il ne sera plus déduit des heures restant à payer
+
+
+# OSE 24.22 (03/12/2026)
 
 ## Nouveautés
 
 * Nouveau privilège « Visualisation des données essentielles » (Intervenant), permettant de contrôler l'affichage du code et du numéro personnel (code RH) de l'intervenant (#68426)
 * Nouvelle fenêtre de report des enseignements et du référentiel (année précédente vers prévisionnel, prévisionnel vers réalisé) permettant de sélectionner les lignes à reporter (#47608)
+* Ajout de la possibilité de renseigner plusieurs adresses e-mail pour l’envoi de mails depuis la rubrique « Notes », les emails en "copie" passent maintenant en "copie caché" (#68640)
 
 ## Améliorations
 
@@ -62,12 +93,35 @@ OSE [24.20]
 * Un service hors établissement ne peut plus être saisi pour un intervenant sans structure d'affectation : il n'était pas enregistré, sans aucun message. Un message remplace désormais le bouton d'enregistrement (#68195)
 * Controle de la cohérence des dates a la création d'une offre d'emploi. (#68322)
 * Ajout du créateur et de la date de création dans la fiche de l'intervenant. (#68561)
+* Amélioration des performances de l'affichage des demandes de mise en paiement (#68439)
 
+## Corrections
+
+* Contrats : le taux de rémunération du statut est désormais utilisé (au lieu du taux par défaut) pour les projets de contrat créés depuis les volumes horaires
+* Un intervenant qui n'a que des primes voit quand même son total HETD
+* Offres d'emploi : le dépassement de plafond lors d'une candidature est correctement géré, et le message « enregistrement effectué » n'est plus affiché dans ce cas
+* Offres d'emploi : le formulaire applique de nouveau les contrôles standards en plus du contrôle sur les dates de mission
+* Un statut sans mission ne permet plus de postuler à des offres d'emploi
+* Données personnelles : meilleure gestion de la date de situation matrimoniale (y compris pour l'export SIHAM)
+* Plafonds : correction de la fenêtre de gestion des structures et agrandissement du champ « Heures ou euros » (#68561)
+* Notes : l'envoi de mail ne plante plus lorsqu'une adresse mail est vide
+* Correction du chargement des modales d'administration de structures (#60320)
 
 ## Notes de mise à jour
 
-:warning: Attention, cette version nécessite une montée en version de votre version de PHP en 8.3 ou 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
+:warning: Attention, cette version nécessite une montée en version de votre version de PHP en 8.4, ceci afin de prévenir la fin de la maintenance de PHP 8.2 au 31/12/26.
 
+Si ose update échoue avec Class "Doctrine\Common\Cache\FilesystemCache" not found, ou avec Cache directory 'cache/Doctrine' not found, videz le contenu du répertoire cache/ de OSE **sans supprimer ses sous-répertoires** (Doctrine, DoctrineProxy...), puis relancez la mise à jour de la base, depuis le répertoire de OSE :
+
+```bash
+find cache -mindepth 2 -delete
+find cache -maxdepth 1 -type f -delete
+mkdir -p cache/Doctrine cache/DoctrineProxy && chmod 777 cache/Doctrine cache/DoctrineProxy
+./bin/ose update-bdd
+./bin/ose clear-cache
+```
+
+N'utilisez pas `rm -rf cache/*` : cela supprime le répertoire cache/Doctrine, sans lequel OSE ne peut plus démarrer (toutes les commandes répondent alors « Command ... is not defined »).
 
 # OSE 24.21 (29/10/26)
 

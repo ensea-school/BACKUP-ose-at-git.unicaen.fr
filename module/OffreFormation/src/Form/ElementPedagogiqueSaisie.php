@@ -2,6 +2,7 @@
 
 namespace OffreFormation\Form;
 
+use Administration\Form\ChampsAutres;
 use Application\Filter\FloatFromString;
 use Application\Filter\StringFromFloat;
 use Application\Form\AbstractForm;
@@ -155,6 +156,9 @@ class ElementPedagogiqueSaisie extends AbstractForm
             'options' => ['enseignement' => true],
         ]);
 
+        // Seuls les champs autres dont le libellé est paramétré sont proposés
+        ChampsAutres::add($this, 'element_pedagogique');
+
         $this->add([
             'name' => 'id',
             'type' => 'Hidden',
@@ -243,7 +247,7 @@ class ElementPedagogiqueSaisie extends AbstractForm
      */
     public function getInputFilterSpecification()
     {
-        return [
+        return ChampsAutres::inputFilterSpecification($this) + [
             'taux-foad'  => [
                 'required' => true,
             ],
@@ -325,6 +329,7 @@ class ElementPedagogiqueSaisieHydrator implements HydratorInterface
         $object->setFi(FloatFromString::run($data['taux-fi']) > 0);
         $object->setFa(FloatFromString::run($data['taux-fa']) > 0);
         $object->setStructure($this->getServiceStructure()->get($data['structure']));
+        ChampsAutres::hydrate($data, $object);
 
         return $object;
     }
@@ -352,7 +357,7 @@ class ElementPedagogiqueSaisieHydrator implements HydratorInterface
             'taux-fc'    => StringFromFloat::run($object->getTauxFc() * 100),
             'taux-fi'    => StringFromFloat::run($object->getTauxFi() * 100),
             'taux-fa'    => StringFromFloat::run($object->getTauxFa() * 100),
-        ];
+        ] + ChampsAutres::extract($object);
 
         return $data;
     }

@@ -111,6 +111,7 @@
         <field name="missionDecret" type="string" column="MISSION_DECRET" nullable="true"/>
         <field name="offreEmploiPostuler" type="boolean" column="OFFRE_EMPLOI_POSTULER" nullable="false"/>
         <field name="missionIndemnitees" type="boolean" column="MISSION_INDEMNITEES" nullable="false"/>
+        <field name="missionTauxCongesPayes" type="float" column="MISSION_TAUX_CONGES_PAYES" nullable="true"/>
 
 
         <field name="cloture" type="boolean" column="CLOTURE" nullable="false"/>

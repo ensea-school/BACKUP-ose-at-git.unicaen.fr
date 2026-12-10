@@ -30,9 +30,11 @@ class PiecesJointesAssertion extends AbstractAssertion
             case PieceJointeController::class . '.infos':
             case PieceJointeController::class . '.lister':
             case PieceJointeController::class . '.getPiecesJointes':
-            case PieceJointeController::class . '.televerser':
             case PieceJointeController::class . '.telecharger':
                 return $this->isEtapeAccessible($intervenant);
+            case PieceJointeController::class . '.televerser':
+                // Dépôt : l'étape de saisie (normale ou complémentaire) doit être modifiable
+                return $this->isEtapeAccessible($intervenant) && $this->assertTeleversement($intervenant);
             case PieceJointeController::class . '.supprimer':
                 return $this->assertEdition($intervenant, $pieceJointe);
             case PieceJointeController::class . '.validerFichier':
@@ -78,12 +80,13 @@ class PiecesJointesAssertion extends AbstractAssertion
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant);
         $tblPieceJointe = $this->getServiceTblPieceJointe()->getRepo()->findOneBy(['pieceJointe' => $pieceJointe]);
 
+        // Actions : l'étape doit être modifiable (pas en lecture seule)
         if ($tblPieceJointe->isDemandeApresRecrutement() &&
-            $feuilleDeRoute->get(WorkflowEtape::PJ_COMPL_SAISIE)?->isAllowed()) {
+            $feuilleDeRoute->get(WorkflowEtape::PJ_COMPL_SAISIE)?->isEditable()) {
 
             return true;
 
-        } else if ($feuilleDeRoute->get(WorkflowEtape::PJ_SAISIE)?->isAllowed()) {
+        } else if ($feuilleDeRoute->get(WorkflowEtape::PJ_SAISIE)?->isEditable()) {
             return true;
         }
 
@@ -103,15 +106,29 @@ class PiecesJointesAssertion extends AbstractAssertion
         $feuilleDeRoute = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant);
         $tblPieceJointe = $this->getServiceTblPieceJointe()->getRepo()->findOneBy(['pieceJointe' => $pieceJointe]);
 
+        // Actions : l'étape doit être modifiable (pas en lecture seule)
         if ($tblPieceJointe->isDemandeApresRecrutement() &&
-            $feuilleDeRoute->get(WorkflowEtape::PJ_COMPL_VALIDATION)?->isAllowed()) {
+            $feuilleDeRoute->get(WorkflowEtape::PJ_COMPL_VALIDATION)?->isEditable()) {
             return true;
 
-        } else if ($feuilleDeRoute->get(WorkflowEtape::PJ_VALIDATION)?->isAllowed()) {
+        } else if ($feuilleDeRoute->get(WorkflowEtape::PJ_VALIDATION)?->isEditable()) {
             return true;
         }
 
         return false;
+    }
+
+
+
+    /**
+     * Dépôt d'un fichier : l'étape de saisie des pièces (ou des pièces complémentaires) doit être modifiable
+     */
+    protected function assertTeleversement(Intervenant $intervenant): bool
+    {
+        $fdr = $this->getServiceWorkflow()->getFeuilleDeRoute($intervenant);
+
+        return ($fdr->get(WorkflowEtape::PJ_SAISIE)?->isEditable() ?? false)
+            || ($fdr->get(WorkflowEtape::PJ_COMPL_SAISIE)?->isEditable() ?? false);
     }
 
 

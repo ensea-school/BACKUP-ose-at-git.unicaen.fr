@@ -4,6 +4,7 @@
  * @var $motifModificationServices \Application\Entity\Db\MotifModificationService[]
  */
 
+use Administration\Form\ChampsAutres;
 use Application\Provider\Privileges;
 
 function affBooleen($flg)
@@ -15,6 +16,9 @@ function affBooleen($flg)
 $this->headTitle()->append("Motifs de modification de service dû");
 
 $canEdit = $this->isAllowed(Privileges::getResourceId(Privileges::MOTIFS_MODIFICATION_SERVICE_DU_EDITION));
+
+// Champs autres : une colonne par champ dont le libellé est paramétré
+$champsAutres = ChampsAutres::libelles('motif_modification_service');
 
 ?>
 <h1 class="page-header">Motifs de modification de service dû</h1>
@@ -28,6 +32,9 @@ $canEdit = $this->isAllowed(Privileges::getResourceId(Privileges::MOTIFS_MODIFIC
         title="Le dépassement du service dû ne donnera pas lieu à des heures complémentaires (comme par exemple pour une décharge)">
         Pas d'heures complémentaires
     </th>
+    <?php foreach ($champsAutres as $champAutre): ?>
+        <th><?= $this->escapeHtml($champAutre) ?></th>
+    <?php endforeach; ?>
     <?php if ($canEdit) echo '<th>Actions</th>' ?>
     </thead>
     <tbody>
@@ -37,6 +44,9 @@ $canEdit = $this->isAllowed(Privileges::getResourceId(Privileges::MOTIFS_MODIFIC
             <td style="word-wrap: break-word ; "><?= $fr->getLibelle() ?></td>
             <td style="word-wrap: break-word ; "><?= $fr->getMultiplicateur() ?></td>
             <td style="word-wrap: break-word ; "><?= affBooleen($fr->getDecharge()) ?></td>
+            <?php foreach (array_keys($champsAutres) as $numero): ?>
+                <td><?= $this->escapeHtml((string)$fr->getAutre($numero)) ?></td>
+            <?php endforeach; ?>
             <?php if ($canEdit) { ?>
                 <td style="text-align:center;width:1px;white-space: nowrap">
                     <a class="ajax-modal" data-event="motif-modification-service-saisie"

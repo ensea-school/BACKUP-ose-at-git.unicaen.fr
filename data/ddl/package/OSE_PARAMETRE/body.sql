@@ -7,7 +7,6 @@ CREATE OR REPLACE PACKAGE BODY "OSE_PARAMETRE" AS
   etablissement VARCHAR2(50);
   regle_paiement_annee_civile VARCHAR2(50);
   pourc_s1_pour_annee_civile FLOAT;
-  taux_conges_payes FLOAT;
   horaire_nocturne VARCHAR2(5);
   domaine_fonc_ens_ext NUMERIC;
   regle_repart_annee_civ VARCHAR2(50);
@@ -94,17 +93,6 @@ CREATE OR REPLACE PACKAGE BODY "OSE_PARAMETRE" AS
     END IF;
 
     RETURN pourc_s1_pour_annee_civile;
-  END;
-
-
-
-  FUNCTION get_taux_conges_payes RETURN FLOAT IS
-  BEGIN
-    IF taux_conges_payes IS NULL THEN
-      SELECT COALESCE(TO_NUMBER(valeur, '999999999D999999999', 'NLS_NUMERIC_CHARACTERS =.,'),1) INTO taux_conges_payes FROM parametre WHERE nom = 'taux_conges_payes';
-    END IF;
-
-    RETURN taux_conges_payes;
   END;
 
 

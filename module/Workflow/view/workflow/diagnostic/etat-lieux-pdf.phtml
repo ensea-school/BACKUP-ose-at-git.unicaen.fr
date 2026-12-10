@@ -98,6 +98,7 @@ $tableau = function (array $section) use ($h): string {
         .etat-en-cours .etat { background: #fbebc6; color: #73510d; }
         .etat-a-faire .etat { background: #dfe7f6; color: #2c58a0; }
         .etat-bloquee .etat { background: #e6e7e9; color: #40464f; }
+        .etape .lecture-seule { background: #fdf0c2; color: #5c4500; margin-right: 3pt; }
         .resume { color: #616161; }
         .condition { margin: 1.5pt 0 0 8pt; font-size: 7.5pt; }
         .ok { color: #14a44d; } .ko { color: #dc4c64; } .partiel { color: #e4a11b; } .ignore { color: #9e9e9e; }
@@ -169,6 +170,9 @@ $tableau = function (array $section) use ($h): string {
 <?php foreach ($d['etapes'] as $e): ?>
     <div class="etape <?= $classesEtat[$e['etat']] ?>">
         <span class="etat"><?= $h($e['etatLibelle']) ?><?= $e['courante'] ? ' · étape en cours' : '' ?></span>
+        <?php if ($e['lectureSeule']): ?>
+            <span class="etat lecture-seule">Lecture seule</span>
+        <?php endif; ?>
         <h3><?= (int)$e['ordre'] ?>. <?= $h($e['libelle']) ?></h3>
         <p class="resume"><?= $h($e['resume']) ?></p>
         <?php if ($e['alerte']): ?>

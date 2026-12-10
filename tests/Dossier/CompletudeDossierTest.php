@@ -32,10 +32,10 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteRetourneFalseSiChampManquant(): void
     {
         $dossier = [
-            'CIVILITE_ID' => '1',
-            'NOM_USUEL'   => 'Dupont',
-            'PRENOM'      => 'Jean',
-            // 'DATE_NAISSANCE' est manquant
+            'civilite_id' => '1',
+            'nom_usuel'   => 'Dupont',
+            'prenom'      => 'Jean',
+            // 'date_naissance' est manquant
         ];
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeIdentite($dossier));
     }
@@ -51,10 +51,10 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteRetourneTrueSiTousChampsPresents(): void
     {
         $dossier = [
-            'CIVILITE_ID'    => '1',
-            'NOM_USUEL'      => 'Dupont',
-            'PRENOM'         => 'Jean',
-            'DATE_NAISSANCE' => '1990-01-01',
+            'civilite_id'    => '1',
+            'nom_usuel'      => 'Dupont',
+            'prenom'         => 'Jean',
+            'date_naissance' => '1990-01-01',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeIdentite($dossier));
@@ -71,10 +71,10 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteRetourneFalseSiChampVide(): void
     {
         $dossier = [
-            'CIVILITE_ID'    => '',
-            'NOM_USUEL'      => 'Dupont',
-            'PRENOM'         => 'Jean',
-            'DATE_NAISSANCE' => '1990-01-01',
+            'civilite_id'    => '',
+            'nom_usuel'      => 'Dupont',
+            'prenom'         => 'Jean',
+            'date_naissance' => '1990-01-01',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeIdentite($dossier));
@@ -91,7 +91,7 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneTrueQuandIdentiteComplementaireDesactivee(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP' => false,
+            'dossier_identite_comp' => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -108,11 +108,11 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneFalseQuandChampsObligatoireManquant(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP' => true,
-            'PAYS_NAISSANCE_ID'     => 1,
-            'PAYS_NATIONALITE_ID'   => '',
+            'dossier_identite_comp' => true,
+            'pays_naissance_id'     => 1,
+            'pays_nationalite_id'   => '',
             // vide
-            'COMMUNE_NAISSANCE'     => 'Paris',
+            'commune_naissance'     => 'Paris',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -123,12 +123,12 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneFalseSiFranceSansDepartement(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP'    => true,
-            'PAYS_NAISSANCE_ID'        => 1,
-            'PAYS_NATIONALITE_ID'      => 1,
-            'COMMUNE_NAISSANCE'        => 'Paris',
-            'LIBELLE_PAYS_NAISSANCE'   => 'France',
-            'DEPARTEMENT_NAISSANCE_ID' => '',
+            'dossier_identite_comp'    => true,
+            'pays_naissance_id'        => 1,
+            'pays_nationalite_id'      => 1,
+            'commune_naissance'        => 'Paris',
+            'libelle_pays_naissance'   => 'France',
+            'departement_naissance_id' => '',
             // Manquant
         ];
 
@@ -146,12 +146,12 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneTrueQuandFranceAvecDepartement(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP'    => true,
-            'PAYS_NAISSANCE_ID'        => 1,
-            'PAYS_NATIONALITE_ID'      => 1,
-            'COMMUNE_NAISSANCE'        => 'Paris',
-            'LIBELLE_PAYS_NAISSANCE'   => 'France',
-            'DEPARTEMENT_NAISSANCE_ID' => 75,
+            'dossier_identite_comp'    => true,
+            'pays_naissance_id'        => 1,
+            'pays_nationalite_id'      => 1,
+            'commune_naissance'        => 'Paris',
+            'libelle_pays_naissance'   => 'France',
+            'departement_naissance_id' => 75,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -168,12 +168,12 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneTrueQuandAutreQueFranceSansDepartement(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP'    => true,
-            'PAYS_NAISSANCE_ID'        => 1,
-            'PAYS_NATIONALITE_ID'      => 1,
-            'COMMUNE_NAISSANCE'        => 'Paris',
-            'LIBELLE_PAYS_NAISSANCE'   => 'Belgique',
-            'DEPARTEMENT_NAISSANCE_ID' => '',
+            'dossier_identite_comp'    => true,
+            'pays_naissance_id'        => 1,
+            'pays_nationalite_id'      => 1,
+            'commune_naissance'        => 'Paris',
+            'libelle_pays_naissance'   => 'Belgique',
+            'departement_naissance_id' => '',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -190,13 +190,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneFalseSituationMatriSansDateNiCode(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP'          => true,
-            'DOSSIER_SITUATION_MATRIMONIALE' => true,
+            'dossier_identite_comp'          => true,
+            'dossier_situation_matrimoniale' => true,
             // Absence de SITUATION_MATRIMONIALE_CODE et de SITUATION_MATRIMONIALE_DATE
-            'PAYS_NAISSANCE_ID'              => 1,
-            'PAYS_NATIONALITE_ID'            => 1,
-            'COMMUNE_NAISSANCE'              => 'Paris',
-            'LIBELLE_PAYS_NAISSANCE'         => 'Espagne',
+            'pays_naissance_id'              => 1,
+            'pays_nationalite_id'            => 1,
+            'commune_naissance'              => 'Paris',
+            'libelle_pays_naissance'         => 'Espagne',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -213,14 +213,14 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneTrueSiCelibataireSansDate(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP'          => true,
-            'DOSSIER_SITUATION_MATRIMONIALE' => true,
-            'SITUATION_MATRIMONIALE_CODE'    => Statut::CODE_SITUATION_MATRIMONIALE_CELIBATAIRE,
+            'dossier_identite_comp'          => true,
+            'dossier_situation_matrimoniale' => true,
+            'situation_matrimoniale_code'    => Statut::CODE_SITUATION_MATRIMONIALE_CELIBATAIRE,
             // Célibataire
-            'PAYS_NAISSANCE_ID'              => 1,
-            'PAYS_NATIONALITE_ID'            => 1,
-            'COMMUNE_NAISSANCE'              => 'Lyon',
-            'LIBELLE_PAYS_NAISSANCE'         => 'Espagne',
+            'pays_naissance_id'              => 1,
+            'pays_nationalite_id'            => 1,
+            'commune_naissance'              => 'Lyon',
+            'libelle_pays_naissance'         => 'Espagne',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -237,13 +237,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneFalseSiAutreQueCelibataireSansDate(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP'          => true,
-            'DOSSIER_SITUATION_MATRIMONIALE' => true,
-            'SITUATION_MATRIMONIALE_CODE'    => 'DIV',
-            'PAYS_NAISSANCE_ID'              => 1,
-            'PAYS_NATIONALITE_ID'            => 1,
-            'COMMUNE_NAISSANCE'              => 'Lyon',
-            'LIBELLE_PAYS_NAISSANCE'         => 'Espagne',
+            'dossier_identite_comp'          => true,
+            'dossier_situation_matrimoniale' => true,
+            'situation_matrimoniale_code'    => 'DIV',
+            'pays_naissance_id'              => 1,
+            'pays_nationalite_id'            => 1,
+            'commune_naissance'              => 'Lyon',
+            'libelle_pays_naissance'         => 'Espagne',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -260,14 +260,14 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeIdentiteComplementaireRetourneTrueSiSituationMatriAvecDate(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP'          => true,
-            'DOSSIER_SITUATION_MATRIMONIALE' => true,
-            'SITUATION_MATRIMONIALE_CODE'    => 'DIV',
-            'SITUATION_MATRIMONIALE_DATE'    => '1990-01-01',
-            'PAYS_NAISSANCE_ID'              => 1,
-            'PAYS_NATIONALITE_ID'            => 1,
-            'COMMUNE_NAISSANCE'              => 'Lyon',
-            'LIBELLE_PAYS_NAISSANCE'         => 'Espagne',
+            'dossier_identite_comp'          => true,
+            'dossier_situation_matrimoniale' => true,
+            'situation_matrimoniale_code'    => 'DIV',
+            'situation_matrimoniale_date'    => '1990-01-01',
+            'pays_naissance_id'              => 1,
+            'pays_nationalite_id'            => 1,
+            'commune_naissance'              => 'Lyon',
+            'libelle_pays_naissance'         => 'Espagne',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeIdentiteComplementaire($dossier));
@@ -284,7 +284,7 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeContactRetourneTrueQuandContactDesactive(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT' => false,
+            'dossier_contact' => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeContact($dossier));
@@ -301,13 +301,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeContactRetourneFalseSiEmailPersoRequisMaisVide(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT'     => true,
-            'DOSSIER_EMAIL_PERSO' => true,
-            'EMAIL_PERSO'         => '',
-            'EMAIL_PRO'           => '',
-            'DOSSIER_TEL_PERSO'   => false,
-            'TEL_PERSO'           => '',
-            'TEL_PRO'             => '0123456789',
+            'dossier_contact'     => true,
+            'dossier_email_perso' => true,
+            'email_perso'         => '',
+            'email_pro'           => '',
+            'dossier_tel_perso'   => false,
+            'tel_perso'           => '',
+            'tel_pro'             => '0123456789',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeContact($dossier));
@@ -324,13 +324,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeContactRetourneFalseSiAucunEmailRenseigne(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT'     => true,
-            'DOSSIER_EMAIL_PERSO' => false,
-            'EMAIL_PERSO'         => '',
-            'EMAIL_PRO'           => '',
-            'DOSSIER_TEL_PERSO'   => false,
-            'TEL_PERSO'           => '0611223344',
-            'TEL_PRO'             => '',
+            'dossier_contact'     => true,
+            'dossier_email_perso' => false,
+            'email_perso'         => '',
+            'email_pro'           => '',
+            'dossier_tel_perso'   => false,
+            'tel_perso'           => '0611223344',
+            'tel_pro'             => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeContact($dossier));
@@ -347,13 +347,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeContactRetourneFalseSiTelPersoRequisMaisVide(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT'     => true,
-            'DOSSIER_TEL_PERSO'   => true,
-            'TEL_PERSO'           => '',
-            'TEL_PRO'             => '',
-            'DOSSIER_EMAIL_PERSO' => false,
-            'EMAIL_PERSO'         => 'test@email.com',
-            'EMAIL_PRO'           => '',
+            'dossier_contact'     => true,
+            'dossier_tel_perso'   => true,
+            'tel_perso'           => '',
+            'tel_pro'             => '',
+            'dossier_email_perso' => false,
+            'email_perso'         => 'test@email.com',
+            'email_pro'           => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeContact($dossier));
@@ -370,13 +370,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeContactRetourneFalseSiAucunTelephoneRenseigne(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT'     => true,
-            'TEL_PERSO'           => '',
-            'TEL_PRO'             => '',
-            'DOSSIER_TEL_PERSO'   => false,
-            'EMAIL_PERSO'         => 'test@email.com',
-            'EMAIL_PRO'           => '',
-            'DOSSIER_EMAIL_PERSO' => false,
+            'dossier_contact'     => true,
+            'tel_perso'           => '',
+            'tel_pro'             => '',
+            'dossier_tel_perso'   => false,
+            'email_perso'         => 'test@email.com',
+            'email_pro'           => '',
+            'dossier_email_perso' => false,
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeContact($dossier));
@@ -393,13 +393,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeContactRetourneTrueAvecEmailEtTelephoneRenseignes(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT'     => true,
-            'DOSSIER_EMAIL_PERSO' => true,
-            'EMAIL_PERSO'         => 'test@email.com',
-            'EMAIL_PRO'           => '',
-            'DOSSIER_TEL_PERSO'   => true,
-            'TEL_PERSO'           => '0611223344',
-            'TEL_PRO'             => '0611223344',
+            'dossier_contact'     => true,
+            'dossier_email_perso' => true,
+            'email_perso'         => 'test@email.com',
+            'email_pro'           => '',
+            'dossier_tel_perso'   => true,
+            'tel_perso'           => '0611223344',
+            'tel_pro'             => '0611223344',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeContact($dossier));
@@ -416,13 +416,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeContactRetourneTrueAvecInfosNonRenseignes(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT'     => true,
-            'DOSSIER_EMAIL_PERSO' => true,
-            'EMAIL_PERSO'         => 'test@email.com',
-            'EMAIL_PRO'           => '',
-            'DOSSIER_TEL_PERSO'   => true,
-            'TEL_PERSO'           => '0611223344',
-            'TEL_PRO'             => '',
+            'dossier_contact'     => true,
+            'dossier_email_perso' => true,
+            'email_perso'         => 'test@email.com',
+            'email_pro'           => '',
+            'dossier_tel_perso'   => true,
+            'tel_perso'           => '0611223344',
+            'tel_pro'             => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeContact($dossier));
@@ -439,7 +439,7 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAdresseRetourneTrueQuandAdresseDesactivee(): void
     {
         $dossier = [
-            'DOSSIER_ADRESSE' => false,
+            'dossier_adresse' => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeAdresse($dossier));
@@ -456,13 +456,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAdresseRetourneFalseSiAucuneInfoAdresse(): void
     {
         $dossier = [
-            'DOSSIER_ADRESSE'     => true,
-            'ADRESSE_PRECISIONS'  => '',
-            'ADRESSE_LIEU_DIT'    => '',
-            'ADRESSE_VOIE'        => '',
-            'ADRESSE_NUMERO'      => '',
-            'ADRESSE_COMMUNE'     => 'Paris',
-            'ADRESSE_CODE_POSTAL' => '75000',
+            'dossier_adresse'     => true,
+            'adresse_precisions'  => '',
+            'adresse_lieu_dit'    => '',
+            'adresse_voie'        => '',
+            'adresse_numero'      => '',
+            'adresse_commune'     => 'Paris',
+            'adresse_code_postal' => '75000',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeAdresse($dossier));
@@ -479,13 +479,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAdresseRetourneFalseSiCommuneOuCodePostalManquant(): void
     {
         $dossier = [
-            'DOSSIER_ADRESSE'     => true,
-            'ADRESSE_PRECISIONS'  => '',
-            'ADRESSE_LIEU_DIT'    => '',
-            'ADRESSE_VOIE'        => 'Rue de Rivoli',
-            'ADRESSE_NUMERO'      => '1',
-            'ADRESSE_COMMUNE'     => '',
-            'ADRESSE_CODE_POSTAL' => '',
+            'dossier_adresse'     => true,
+            'adresse_precisions'  => '',
+            'adresse_lieu_dit'    => '',
+            'adresse_voie'        => 'Rue de Rivoli',
+            'adresse_numero'      => '1',
+            'adresse_commune'     => '',
+            'adresse_code_postal' => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeAdresse($dossier));
@@ -502,13 +502,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAdresseRetourneTrueSiAdresseVoieEtNumeroRenseignesEtCommuneEtCodePostalOk()
     {
         $dossier = [
-            'DOSSIER_ADRESSE'     => true,
-            'ADRESSE_PRECISIONS'  => '',
-            'ADRESSE_LIEU_DIT'    => '',
-            'ADRESSE_VOIE'        => 'Rue de la Paix',
-            'ADRESSE_NUMERO'      => '10',
-            'ADRESSE_COMMUNE'     => 'Paris',
-            'ADRESSE_CODE_POSTAL' => '75002',
+            'dossier_adresse'     => true,
+            'adresse_precisions'  => '',
+            'adresse_lieu_dit'    => '',
+            'adresse_voie'        => 'Rue de la Paix',
+            'adresse_numero'      => '10',
+            'adresse_commune'     => 'Paris',
+            'adresse_code_postal' => '75002',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeAdresse($dossier));
@@ -525,13 +525,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAdresseRetourneTrueSiLieuDitEstRenseigneEtCommuneEtCodePostalOk(): void
     {
         $dossier = [
-            'DOSSIER_ADRESSE'     => true,
-            'ADRESSE_PRECISIONS'  => '',
-            'ADRESSE_LIEU_DIT'    => 'Ferme du bois',
-            'ADRESSE_VOIE'        => '',
-            'ADRESSE_NUMERO'      => '',
-            'ADRESSE_COMMUNE'     => 'Lyon',
-            'ADRESSE_CODE_POSTAL' => '69000',
+            'dossier_adresse'     => true,
+            'adresse_precisions'  => '',
+            'adresse_lieu_dit'    => 'Ferme du bois',
+            'adresse_voie'        => '',
+            'adresse_numero'      => '',
+            'adresse_commune'     => 'Lyon',
+            'adresse_code_postal' => '69000',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeAdresse($dossier));
@@ -548,13 +548,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAdresseRetourneTrueSiPrecisionsRenseigneesEtCommuneEtCodePostalOk()
     {
         $dossier = [
-            'DOSSIER_ADRESSE'     => true,
-            'ADRESSE_PRECISIONS'  => 'Appartement 12B',
-            'ADRESSE_LIEU_DIT'    => '',
-            'ADRESSE_VOIE'        => '',
-            'ADRESSE_NUMERO'      => '',
-            'ADRESSE_COMMUNE'     => 'Nice',
-            'ADRESSE_CODE_POSTAL' => '06000',
+            'dossier_adresse'     => true,
+            'adresse_precisions'  => 'Appartement 12B',
+            'adresse_lieu_dit'    => '',
+            'adresse_voie'        => '',
+            'adresse_numero'      => '',
+            'adresse_commune'     => 'Nice',
+            'adresse_code_postal' => '06000',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeAdresse($dossier));
@@ -571,13 +571,13 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAdresseRetourneFalseSiVoieRenseigneeMaisPasNumeroVoieEtCommuneEtCodePostalOk(): void
     {
         $dossier = [
-            'DOSSIER_ADRESSE'     => true,
-            'ADRESSE_PRECISIONS'  => 'Appartement 12B',
-            'ADRESSE_LIEU_DIT'    => '',
-            'ADRESSE_VOIE'        => 'RUE',
-            'ADRESSE_NUMERO'      => '',
-            'ADRESSE_COMMUNE'     => 'Nice',
-            'ADRESSE_CODE_POSTAL' => '06000',
+            'dossier_adresse'     => true,
+            'adresse_precisions'  => 'Appartement 12B',
+            'adresse_lieu_dit'    => '',
+            'adresse_voie'        => 'RUE',
+            'adresse_numero'      => '',
+            'adresse_commune'     => 'Nice',
+            'adresse_code_postal' => '06000',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeAdresse($dossier));
@@ -594,7 +594,7 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeBanqueRetourneTrueQuandBanqueDesactivee()
     {
         $dossier = [
-            'DOSSIER_BANQUE' => false,
+            'dossier_banque' => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeBanque($dossier));
@@ -610,9 +610,9 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeBanqueRetourneFalseSiIBANVide(): void
     {
         $dossier = [
-            'DOSSIER_BANQUE' => true,
-            'IBAN'           => '',
-            'BIC'            => 'ABCDFRPPXXX',
+            'dossier_banque' => true,
+            'iban'           => '',
+            'bic'            => 'ABCDFRPPXXX',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeBanque($dossier));
@@ -628,9 +628,9 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeBanqueRetourneFalseSiBICVide(): void
     {
         $dossier = [
-            'DOSSIER_BANQUE' => true,
-            'IBAN'           => 'FR7630004000031234567890143',
-            'BIC'            => '',
+            'dossier_banque' => true,
+            'iban'           => 'FR7630004000031234567890143',
+            'bic'            => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeBanque($dossier));
@@ -646,9 +646,9 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeBanqueRetourneFalseSiIBANEtBICVides(): void
     {
         $dossier = [
-            'DOSSIER_BANQUE' => true,
-            'IBAN'           => '',
-            'BIC'            => '',
+            'dossier_banque' => true,
+            'iban'           => '',
+            'bic'            => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeBanque($dossier));
@@ -664,9 +664,9 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeBanqueRetourneTrueSiIBANEtBICRenseignes()
     {
         $dossier = [
-            'DOSSIER_BANQUE' => true,
-            'IBAN'           => 'FR7630004000031234567890143',
-            'BIC'            => 'ABCDFRPPXXX',
+            'dossier_banque' => true,
+            'iban'           => 'FR7630004000031234567890143',
+            'bic'            => 'ABCDFRPPXXX',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeBanque($dossier));
@@ -683,7 +683,7 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeInseeRetourneTrueQuandInseeDesactive(): void
     {
         $dossier = [
-            'DOSSIER_INSEE' => false,
+            'dossier_insee' => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeInsee($dossier));
@@ -699,8 +699,8 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeInseeRetourneFalseQuandNumeroInseeVide(): void
     {
         $dossier = [
-            'DOSSIER_INSEE' => true,
-            'NUMERO_INSEE'  => '',
+            'dossier_insee' => true,
+            'numero_insee'  => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeInsee($dossier));
@@ -716,8 +716,8 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeInseeRetourneTrueQuandNumeroInseeRenseigne(): void
     {
         $dossier = [
-            'DOSSIER_INSEE' => true,
-            'NUMERO_INSEE'  => '1234567890123',
+            'dossier_insee' => true,
+            'numero_insee'  => '1234567890123',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeInsee($dossier));
@@ -734,7 +734,7 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeEmployeurRetourneTrueQuandEmployeurDesactive(): void
     {
         $dossier = [
-            'DOSSIER_EMPLOYEUR' => false,
+            'dossier_employeur' => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeEmployeur($dossier));
@@ -751,9 +751,9 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeEmployeurRetourneTrueQuandEmployeurFacultatifEtNonRenseigne(): void
     {
         $dossier = [
-            'DOSSIER_EMPLOYEUR'            => true,
-            'DOSSIER_EMPLOYEUR_FACULTATIF' => true,
-            'EMPLOYEUR_ID'                 => '',
+            'dossier_employeur'            => true,
+            'dossier_employeur_facultatif' => true,
+            'employeur_id'                 => '',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeEmployeur($dossier));
@@ -769,9 +769,9 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeEmployeurRetourneFalseQuandEmployeurObligatoireEtNonRenseigne(): void
     {
         $dossier = [
-            'DOSSIER_EMPLOYEUR'            => true,
-            'DOSSIER_EMPLOYEUR_FACULTATIF' => false,
-            'EMPLOYEUR_ID'                 => '',
+            'dossier_employeur'            => true,
+            'dossier_employeur_facultatif' => false,
+            'employeur_id'                 => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeEmployeur($dossier));
@@ -787,9 +787,9 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeEmployeurRetourneTrueQuandEmployeurObligatoireEtRenseigne(): void
     {
         $dossier = [
-            'DOSSIER_EMPLOYEUR'            => true,
-            'DOSSIER_EMPLOYEUR_FACULTATIF' => false,
-            'EMPLOYEUR_ID'                 => 123,
+            'dossier_employeur'            => true,
+            'dossier_employeur_facultatif' => false,
+            'employeur_id'                 => 123,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeEmployeur($dossier));
@@ -807,7 +807,7 @@ class CompletudeDossierTest extends OseTestCase
     {
         $numero  = 1;
         $dossier = [
-            'DOSSIER_AUTRE_1' => false,
+            'dossier_autre_1' => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeChampsAutres($dossier, $numero));
@@ -825,9 +825,9 @@ class CompletudeDossierTest extends OseTestCase
     {
         $numero  = 2;
         $dossier = [
-            'DOSSIER_AUTRE_2'             => true,
-            'DOSSIER_AUTRE_2_OBLIGATOIRE' => false,
-            'AUTRE_2'                     => '',
+            'dossier_autre_2'             => true,
+            'dossier_autre_2_obligatoire' => false,
+            'autre_2'                     => '',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeChampsAutres($dossier, $numero));
@@ -845,9 +845,9 @@ class CompletudeDossierTest extends OseTestCase
     {
         $numero  = 3;
         $dossier = [
-            'DOSSIER_AUTRE_3'             => true,
-            'DOSSIER_AUTRE_3_OBLIGATOIRE' => true,
-            'AUTRE_3'                     => '',
+            'dossier_autre_3'             => true,
+            'dossier_autre_3_obligatoire' => true,
+            'autre_3'                     => '',
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeChampsAutres($dossier, $numero));
@@ -865,9 +865,9 @@ class CompletudeDossierTest extends OseTestCase
     {
         $numero  = 4;
         $dossier = [
-            'DOSSIER_AUTRE_4'             => true,
-            'DOSSIER_AUTRE_4_OBLIGATOIRE' => true,
-            'AUTRE_4'                     => 'Quelque chose',
+            'dossier_autre_4'             => true,
+            'dossier_autre_4_obligatoire' => true,
+            'autre_4'                     => 'Quelque chose',
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeChampsAutres($dossier, $numero));
@@ -884,33 +884,33 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAvantRecrutementRetourneTrueSiToutEstComplet(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP' => 1,
-            'DOSSIER_CONTACT'       => 1,
-            'DOSSIER_ADRESSE'       => 1,
-            'DOSSIER_INSEE'         => 1,
-            'DOSSIER_BANQUE'        => 1,
-            'DOSSIER_EMPLOYEUR'     => 1,
-            'DOSSIER_AUTRE_1'       => 1,
-            'DOSSIER_AUTRE_2'       => 1,
-            'DOSSIER_AUTRE_3'       => 1,
-            'DOSSIER_AUTRE_4'       => 1,
-            'DOSSIER_AUTRE_5'       => 1,
+            'dossier_identite_comp' => 1,
+            'dossier_contact'       => 1,
+            'dossier_adresse'       => 1,
+            'dossier_insee'         => 1,
+            'dossier_banque'        => 1,
+            'dossier_employeur'     => 1,
+            'dossier_autre_1'       => 1,
+            'dossier_autre_2'       => 1,
+            'dossier_autre_3'       => 1,
+            'dossier_autre_4'       => 1,
+            'dossier_autre_5'       => 1,
         ];
 
         $destination = [
-            'COMPLETUDE_STATUT'        => true,
-            'COMPLETUDE_IDENTITE'      => true,
-            'COMPLETUDE_IDENTITE_COMP' => true,
-            'COMPLETUDE_CONTACT'       => true,
-            'COMPLETUDE_ADRESSE'       => true,
-            'COMPLETUDE_INSEE'         => true,
-            'COMPLETUDE_BANQUE'        => true,
-            'COMPLETUDE_EMPLOYEUR'     => true,
-            'COMPLETUDE_AUTRE_1'       => true,
-            'COMPLETUDE_AUTRE_2'       => true,
-            'COMPLETUDE_AUTRE_3'       => true,
-            'COMPLETUDE_AUTRE_4'       => true,
-            'COMPLETUDE_AUTRE_5'       => true,
+            'completude_statut'        => true,
+            'completude_identite'      => true,
+            'completude_identite_comp' => true,
+            'completude_contact'       => true,
+            'completude_adresse'       => true,
+            'completude_insee'         => true,
+            'completude_banque'        => true,
+            'completude_employeur'     => true,
+            'completude_autre_1'       => true,
+            'completude_autre_2'       => true,
+            'completude_autre_3'       => true,
+            'completude_autre_4'       => true,
+            'completude_autre_5'       => true,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeAvantRecrutement($dossier, $destination));
@@ -926,9 +926,9 @@ class CompletudeDossierTest extends OseTestCase
      */
     public function testCompletudeAvantRecrutementRetourneFalseSiIdentiteIncomplet(): void
     {
-        $dossier     = ['DOSSIER_CONTACT' => 1];
-        $destination = ['COMPLETUDE_IDENTITE' => false,
-                        'COMPLETUDE_CONTACT'  => true];
+        $dossier     = ['dossier_contact' => 1];
+        $destination = ['completude_identite' => false,
+                        'completude_contact'  => true];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeAvantRecrutement($dossier, $destination));
     }
@@ -944,15 +944,15 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAvantRecrutementRetourneFalseSiUnBlocDemandeEstIncomplet()
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP' => 1,
-            'DOSSIER_CONTACT'       => 1,
+            'dossier_identite_comp' => 1,
+            'dossier_contact'       => 1,
         ];
 
         $destination = [
-            'COMPLETUDE_STATUT'        => true,
-            'COMPLETUDE_IDENTITE'      => true,
-            'COMPLETUDE_IDENTITE_COMP' => true,
-            'COMPLETUDE_CONTACT'       => false,
+            'completude_statut'        => true,
+            'completude_identite'      => true,
+            'completude_identite_comp' => true,
+            'completude_contact'       => false,
             // bloc activé mais incomplet
         ];
 
@@ -970,15 +970,15 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeAvantRecrutementIgnoreBlocNonDemande(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT' => 0,
-            'DOSSIER_AUTRE_1' => 0,
+            'dossier_contact' => 0,
+            'dossier_autre_1' => 0,
         ];
 
         $destination = [
-            'COMPLETUDE_STATUT'   => true,
-            'COMPLETUDE_IDENTITE' => true,
-            'COMPLETUDE_CONTACT'  => false,
-            'COMPLETUDE_AUTRE_1'  => false,
+            'completude_statut'   => true,
+            'completude_identite' => true,
+            'completude_contact'  => false,
+            'completude_autre_1'  => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeAvantRecrutement($dossier, $destination));
@@ -995,32 +995,32 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeApresRecrutementRetourneTrueSiToutEstComplet(): void
     {
         $dossier = [
-            'DOSSIER_IDENTITE_COMP' => 2,
-            'DOSSIER_CONTACT'       => 2,
-            'DOSSIER_ADRESSE'       => 2,
-            'DOSSIER_INSEE'         => 2,
-            'DOSSIER_BANQUE'        => 2,
-            'DOSSIER_EMPLOYEUR'     => 2,
-            'DOSSIER_AUTRE_1'       => 2,
-            'DOSSIER_AUTRE_2'       => 2,
-            'DOSSIER_AUTRE_3'       => 2,
-            'DOSSIER_AUTRE_4'       => 2,
-            'DOSSIER_AUTRE_5'       => 2,
+            'dossier_identite_comp' => 2,
+            'dossier_contact'       => 2,
+            'dossier_adresse'       => 2,
+            'dossier_insee'         => 2,
+            'dossier_banque'        => 2,
+            'dossier_employeur'     => 2,
+            'dossier_autre_1'       => 2,
+            'dossier_autre_2'       => 2,
+            'dossier_autre_3'       => 2,
+            'dossier_autre_4'       => 2,
+            'dossier_autre_5'       => 2,
         ];
 
         $destination = [
-            'COMPLETUDE_STATUT'        => true,
-            'COMPLETUDE_IDENTITE_COMP' => true,
-            'COMPLETUDE_CONTACT'       => true,
-            'COMPLETUDE_ADRESSE'       => true,
-            'COMPLETUDE_INSEE'         => true,
-            'COMPLETUDE_BANQUE'        => true,
-            'COMPLETUDE_EMPLOYEUR'     => true,
-            'COMPLETUDE_AUTRE_1'       => true,
-            'COMPLETUDE_AUTRE_2'       => true,
-            'COMPLETUDE_AUTRE_3'       => true,
-            'COMPLETUDE_AUTRE_4'       => true,
-            'COMPLETUDE_AUTRE_5'       => true,
+            'completude_statut'        => true,
+            'completude_identite_comp' => true,
+            'completude_contact'       => true,
+            'completude_adresse'       => true,
+            'completude_insee'         => true,
+            'completude_banque'        => true,
+            'completude_employeur'     => true,
+            'completude_autre_1'       => true,
+            'completude_autre_2'       => true,
+            'completude_autre_3'       => true,
+            'completude_autre_4'       => true,
+            'completude_autre_5'       => true,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeApresRecrutement($dossier, $destination));
@@ -1037,11 +1037,11 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeApresRecrutementRetourneFalseSiUnBlocDemandeEstIncomplet(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT' => 2,
+            'dossier_contact' => 2,
         ];
 
         $destination = [
-            'COMPLETUDE_CONTACT' => false,
+            'completude_contact' => false,
         ];
 
         $this->assertFalse($this->service->getCalculateurCompletude()->completudeApresRecrutement($dossier, $destination));
@@ -1058,15 +1058,15 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeApresRecrutementRetourneTrueSiTousLesBlocsSontDesactives(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT' => 0,
-            'DOSSIER_ADRESSE' => 1,
-            'DOSSIER_BANQUE'  => 0,
+            'dossier_contact' => 0,
+            'dossier_adresse' => 1,
+            'dossier_banque'  => 0,
         ];
 
         $destination = [
-            'COMPLETUDE_CONTACT' => false,
-            'COMPLETUDE_ADRESSE' => false,
-            'COMPLETUDE_BANQUE'  => false,
+            'completude_contact' => false,
+            'completude_adresse' => false,
+            'completude_banque'  => false,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeApresRecrutement($dossier, $destination));
@@ -1083,15 +1083,15 @@ class CompletudeDossierTest extends OseTestCase
     public function testCompletudeApresRecrutementIgnoreLesBlocsDemandesAvantRecrutementOuDesactive(): void
     {
         $dossier = [
-            'DOSSIER_CONTACT' => 1,
-            'DOSSIER_INSEE'   => 0,
-            'DOSSIER_BANQUE'  => 2,
+            'dossier_contact' => 1,
+            'dossier_insee'   => 0,
+            'dossier_banque'  => 2,
         ];
 
         $destination = [
-            'COMPLETUDE_CONTACT' => false,
-            'COMPLETUDE_INSEE'   => false,
-            'COMPLETUDE_BANQUE'  => true,
+            'completude_contact' => false,
+            'completude_insee'   => false,
+            'completude_banque'  => true,
         ];
 
         $this->assertTrue($this->service->getCalculateurCompletude()->completudeApresRecrutement($dossier, $destination));

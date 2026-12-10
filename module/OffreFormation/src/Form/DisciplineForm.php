@@ -23,55 +23,56 @@ class DisciplineForm extends AbstractForm
         $this->setHydrator($hydrator);
 
         $this->add([
-            'type'    => 'Text',
-            'name'    => 'source-code',
-            'options' => [
-                'label' => 'Code',
-            ],
-        ]);
+                       'type'    => 'Text',
+                       'name'    => 'source-code',
+                       'options' => [
+                           'label' => 'Code',
+                       ],
+                   ]);
 
         $this->add([
-            'type'    => 'Text',
-            'name'    => 'libelle-long',
-            'options' => [
-                'label' => 'Libellé long',
-            ],
-        ]);
+                       'type'    => 'Text',
+                       'name'    => 'libelle-long',
+                       'options' => [
+                           'label' => 'Libellé long',
+                       ],
+                   ]);
 
         $this->add([
-            'type'    => 'Text',
-            'name'    => 'libelle-court',
-            'options' => [
-                'label' => 'Libellé court',
-            ],
-        ]);
+                       'type'    => 'Text',
+                       'name'    => 'libelle-court',
+                       'options' => [
+                           'label' => 'Libellé court',
+                       ],
+                   ]);
 
         for ($i = 1; $i <= 5; $i++) {
             $libelle = $this->getServiceParametres()->get('discipline_autre_' . $i . '_libelle');
+            // Un champ autre n'est proposé que si son libellé est paramétré
             if ($libelle) {
                 $this->add([
-                    'type'    => 'Text',
-                    'name'    => 'autre-' . $i,
-                    'options' => [
-                        'label' => $libelle,
-                    ],
-                ]);
+                               'type'    => 'Text',
+                               'name'    => 'autre-' . $i,
+                               'options' => [
+                                   'label' => $libelle,
+                               ],
+                           ]);
             }
         }
 
         $this->add([
-            'name' => 'id',
-            'type' => 'Hidden',
-        ]);
+                       'name' => 'id',
+                       'type' => 'Hidden',
+                   ]);
 
         $this->add([
-            'name'       => 'submit',
-            'type'       => 'Submit',
-            'attributes' => [
-                'value' => 'Enregistrer',
-                'class' => 'btn btn-primary',
-            ],
-        ]);
+                       'name'       => 'submit',
+                       'type'       => 'Submit',
+                       'attributes' => [
+                           'value' => 'Enregistrer',
+                           'class' => 'btn btn-primary',
+                       ],
+                   ]);
     }
 
 
@@ -84,44 +85,36 @@ class DisciplineForm extends AbstractForm
      */
     public function getInputFilterSpecification()
     {
-        return [
-            'source-code'     => [
+        $spec = [
+            'source-code'   => [
                 'required' => true,
             ],
-            'libelle-long'    => [
+            'libelle-long'  => [
                 'required' => true,
             ],
-            'libelle-court'   => [
+            'libelle-court' => [
                 'required' => true,
-            ],
-            'autre-1'         => [
-                'required' => false,
-            ],
-            'autre-2'         => [
-                'required' => false,
-            ],
-            'autre-3'         => [
-                'required' => false,
-            ],
-            'autre-4'         => [
-                'required' => false,
-            ],
-            'autre-5'         => [
-                'required' => false,
             ],
         ];
+
+        // Seuls les champs autres affichés (libellé paramétré) sont filtrés, donc enregistrés :
+        // les autres conservent leur valeur en base
+        for ($i = 1; $i <= 5; $i++) {
+            if ($this->has('autre-' . $i)) {
+                $spec['autre-' . $i] = ['required' => false];
+            }
+        }
+
+        return $spec;
     }
 }
-
-
-
 
 
 class DisciplineFormHydrator implements HydratorInterface
 {
 
     /**
-     * @param array                                    $data
+     * @param array                                $data
      * @param \OffreFormation\Entity\Db\Discipline $object
      *
      * @return object
@@ -148,15 +141,15 @@ class DisciplineFormHydrator implements HydratorInterface
     public function extract($object): array
     {
         $data = [
-            'id'              => $object->getId(),
-            'source-code'     => $object->getSourceCode(),
-            'libelle-long'    => $object->getLibelleLong(),
-            'libelle-court'   => $object->getLibelleCourt(),
-            'autre-1'         => $object->getAutre1(),
-            'autre-2'         => $object->getAutre2(),
-            'autre-3'         => $object->getAutre3(),
-            'autre-4'         => $object->getAutre4(),
-            'autre-5'         => $object->getAutre5(),
+            'id'            => $object->getId(),
+            'source-code'   => $object->getSourceCode(),
+            'libelle-long'  => $object->getLibelleLong(),
+            'libelle-court' => $object->getLibelleCourt(),
+            'autre-1'       => $object->getAutre1(),
+            'autre-2'       => $object->getAutre2(),
+            'autre-3'       => $object->getAutre3(),
+            'autre-4'       => $object->getAutre4(),
+            'autre-5'       => $object->getAutre5(),
         ];
 
         return $data;

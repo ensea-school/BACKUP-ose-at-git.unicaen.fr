@@ -4,7 +4,10 @@
  * @var $this        \Application\View\Renderer\PhpRenderer
  * @var $intervenant \Intervenant\Entity\Db\Intervenant
  * @var $paiements   \Paiement\Entity\Db\MiseEnPaiement[]
+ * @var $canEditer   bool false si l'étape est en lecture seule (contraintes du workflow non remplies)
  */
+
+$canEditer = $canEditer ?? true;
 
 $url = $this->url('intervenant/mise-en-paiement/edition', ['intervenant' => $intervenant->getId()], ['force_canonical' => true]);
 
@@ -47,7 +50,7 @@ $url = $this->url('intervenant/mise-en-paiement/edition', ['intervenant' => $int
             }
             ?>
             <tr>
-                <td style="text-align:center;vertical-align:middle"><?= $this->formCheckbox(new \Laminas\Form\Element\Checkbox('mep[' . $paiement->getId() . ']')) ?></td>
+                <td style="text-align:center;vertical-align:middle"><?= $canEditer ? $this->formCheckbox(new \Laminas\Form\Element\Checkbox('mep[' . $paiement->getId() . ']')) : '' ?></td>
                 <td><?= $this->structure($composante)->renderLink() ?></td>
                 <td><?php
                     if ($service) {
@@ -75,6 +78,7 @@ $url = $this->url('intervenant/mise-en-paiement/edition', ['intervenant' => $int
         <?php endforeach; ?>
         </tbody>
     </table>
+    <?php if ($canEditer): ?>
     <div>
         <button class="btn btn-secondary btn-sm" type="button"
                 onclick="$('.table-sort :checkbox').prop('checked', true);">Tout
@@ -99,6 +103,7 @@ $url = $this->url('intervenant/mise-en-paiement/edition', ['intervenant' => $int
         ><i class="fas fa-trash-can"></i> Annuler les mises en paiement
         </button>
     </div>
+    <?php endif; ?>
     <?= $this->form()->closeTag() ?>
     <script type="text/javascript">
 

@@ -67,9 +67,6 @@ class ParametreController extends AbstractController
             if (isset($posted['pourc_aa_referentiel'])) {
                 $posted['pourc_aa_referentiel'] = floatToString(FloatFromString::run($posted['pourc_aa_referentiel']) / 100);
             }
-            if (isset($posted['taux_conges_payes'])) {
-                $posted['taux_conges_payes'] = floatToString(FloatFromString::run($posted['taux_conges_payes']) / 100);
-            }
         } else {
             $posted = [];// rien ne peut être modifié!!
         }
@@ -112,9 +109,6 @@ class ParametreController extends AbstractController
                     $value = StringFromFloat::run(stringToFloat($value) * 100);
                 }
                 if ($parametre == 'pourc_aa_referentiel') {
-                    $value = StringFromFloat::run(stringToFloat($value) * 100);
-                }
-                if ($parametre == 'taux_conges_payes') {
                     $value = StringFromFloat::run(stringToFloat($value) * 100);
                 }
                 $element = $form->get($parametre);

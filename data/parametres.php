@@ -127,10 +127,6 @@ return [
         "QUERY"       => 'SELECT id valeur FROM taux_remu WHERE code = :valeur AND histo_destruction IS NULL',
 
     ],
-    Parametre::TAUX_CONGES_PAYES                          => [
-        "VALEUR"      => 0.1,
-        "DESCRIPTION" => "Taux de majoration des heures pour prise en compte des congés payés",
-    ],
     Parametre::DISTINCTION_FI_FA_FC                       => [
         "VALEUR"      => 1,
         "DESCRIPTION" => "Distinction FI/FA/FC des heures à payer",
@@ -151,47 +147,208 @@ return [
 
     /* Disciplines */
     Parametre::DISCIPLINE_AUTRE_1_LIBELLE         => [
-        "VALEUR"      => "Section(s) CNU Apogée",
-        "DESCRIPTION" => "Libellé de la liste 1 des correspondances de codes des disciplines",
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (disciplines)",
     ],
     Parametre::DISCIPLINE_AUTRE_2_LIBELLE         => [
-        "VALEUR"      => "Section(s) CNU Harpège",
-        "DESCRIPTION" => "Libellé de la liste 2 des correspondances de codes des disciplines",
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (disciplines)",
     ],
     Parametre::DISCIPLINE_AUTRE_3_LIBELLE         => [
-        "VALEUR"      => "Spécialité Harpège",
-        "DESCRIPTION" => "Libellé de la liste 3 des correspondances de codes des disciplines",
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (disciplines)",
     ],
     Parametre::DISCIPLINE_AUTRE_4_LIBELLE         => [
-        "VALEUR"      => "Discipline du 2nd degré",
-        "DESCRIPTION" => "Libellé de la liste 4 des correspondances de codes des disciplines",
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (disciplines)",
     ],
     Parametre::DISCIPLINE_AUTRE_5_LIBELLE         => [
         "VALEUR"      => null,
-        "DESCRIPTION" => "Libellé du champ autre 5 des disciplines",
+        "DESCRIPTION" => "Libellé du champ autre 5 (disciplines)",
     ],
 
 
     /* Statuts */
     Parametre::STATUT_INTERVENANT_AUTRE_1_LIBELLE => [
-        "VALEUR"      => "Code Siham",
-        "DESCRIPTION" => "Code équivalent au statut SIHAM",
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (statuts des intervenants)",
     ],
     Parametre::STATUT_INTERVENANT_AUTRE_2_LIBELLE => [
-        "VALEUR"      => "Est ATV (oui ou non)",
-        "DESCRIPTION" => "Témoin précisant si le statut correspond à des intervenants ATV (saisir oui ou non)",
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (statuts des intervenants)",
     ],
     Parametre::STATUT_INTERVENANT_AUTRE_3_LIBELLE => [
-        "VALEUR"      => "Est VA (oui ou non)",
-        "DESCRIPTION" => "Libellé de la liste 3 des correspondances de codes des statuts (en majuscules séparés par des virgules)",
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (statuts des intervenants)",
     ],
     Parametre::STATUT_INTERVENANT_AUTRE_4_LIBELLE => [
         "VALEUR"      => null,
-        "DESCRIPTION" => "Libellé de la liste 4 des correspondances de codes des statuts (en majuscules séparés par des virgules)",
+        "DESCRIPTION" => "Libellé du champ autre 4 (statuts des intervenants)",
     ],
     Parametre::STATUT_INTERVENANT_AUTRE_5_LIBELLE => [
         "VALEUR"      => null,
-        "DESCRIPTION" => "Libellé du champ autre 5 des statuts",
+        "DESCRIPTION" => "Libellé du champ autre 5 (statuts des intervenants)",
+    ],
+
+
+    /* Champs autres : Intervenants */
+    Parametre::INTERVENANT_AUTRE_1_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (intervenants)",
+    ],
+    Parametre::INTERVENANT_AUTRE_2_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (intervenants)",
+    ],
+    Parametre::INTERVENANT_AUTRE_3_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (intervenants)",
+    ],
+    Parametre::INTERVENANT_AUTRE_4_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (intervenants)",
+    ],
+    Parametre::INTERVENANT_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 (intervenants)",
+    ],
+
+
+    /* Champs autres : Structures */
+    Parametre::STRUCTURE_AUTRE_1_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (structures)",
+    ],
+    Parametre::STRUCTURE_AUTRE_2_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (structures)",
+    ],
+    Parametre::STRUCTURE_AUTRE_3_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (structures)",
+    ],
+    Parametre::STRUCTURE_AUTRE_4_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (structures)",
+    ],
+    Parametre::STRUCTURE_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 (structures)",
+    ],
+
+
+    /* Champs autres : Types de formation */
+    Parametre::TYPE_FORMATION_AUTRE_1_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (types de formation)",
+    ],
+    Parametre::TYPE_FORMATION_AUTRE_2_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (types de formation)",
+    ],
+    Parametre::TYPE_FORMATION_AUTRE_3_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (types de formation)",
+    ],
+    Parametre::TYPE_FORMATION_AUTRE_4_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (types de formation)",
+    ],
+    Parametre::TYPE_FORMATION_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 (types de formation)",
+    ],
+
+
+    /* Champs autres : Étapes (formations) */
+    Parametre::ETAPE_AUTRE_1_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (Étapes (formations))",
+    ],
+    Parametre::ETAPE_AUTRE_2_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (Étapes (formations))",
+    ],
+    Parametre::ETAPE_AUTRE_3_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (Étapes (formations))",
+    ],
+    Parametre::ETAPE_AUTRE_4_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (Étapes (formations))",
+    ],
+    Parametre::ETAPE_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 (Étapes (formations))",
+    ],
+
+
+    /* Champs autres : Éléments pédagogiques */
+    Parametre::ELEMENT_PEDAGOGIQUE_AUTRE_1_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (Éléments pédagogiques)",
+    ],
+    Parametre::ELEMENT_PEDAGOGIQUE_AUTRE_2_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (Éléments pédagogiques)",
+    ],
+    Parametre::ELEMENT_PEDAGOGIQUE_AUTRE_3_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (Éléments pédagogiques)",
+    ],
+    Parametre::ELEMENT_PEDAGOGIQUE_AUTRE_4_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (Éléments pédagogiques)",
+    ],
+    Parametre::ELEMENT_PEDAGOGIQUE_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 (Éléments pédagogiques)",
+    ],
+
+
+    /* Champs autres : Fonctions référentielles */
+    Parametre::FONCTION_REFERENTIEL_AUTRE_1_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (fonctions référentielles)",
+    ],
+    Parametre::FONCTION_REFERENTIEL_AUTRE_2_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (fonctions référentielles)",
+    ],
+    Parametre::FONCTION_REFERENTIEL_AUTRE_3_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (fonctions référentielles)",
+    ],
+    Parametre::FONCTION_REFERENTIEL_AUTRE_4_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (fonctions référentielles)",
+    ],
+    Parametre::FONCTION_REFERENTIEL_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 (fonctions référentielles)",
+    ],
+
+
+    /* Champs autres : Motifs de modification de service dû */
+    Parametre::MOTIF_MODIFICATION_SERVICE_AUTRE_1_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 1 (motifs de modification de service dû)",
+    ],
+    Parametre::MOTIF_MODIFICATION_SERVICE_AUTRE_2_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 2 (motifs de modification de service dû)",
+    ],
+    Parametre::MOTIF_MODIFICATION_SERVICE_AUTRE_3_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 3 (motifs de modification de service dû)",
+    ],
+    Parametre::MOTIF_MODIFICATION_SERVICE_AUTRE_4_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 4 (motifs de modification de service dû)",
+    ],
+    Parametre::MOTIF_MODIFICATION_SERVICE_AUTRE_5_LIBELLE => [
+        "VALEUR"      => null,
+        "DESCRIPTION" => "Libellé du champ autre 5 (motifs de modification de service dû)",
     ],
 
 

@@ -2,6 +2,7 @@
 
 namespace Service\Form;
 
+use Administration\Form\ChampsAutres;
 use Application\Form\AbstractForm;
 use Laminas\Form\Element\Csrf;
 use Laminas\Hydrator\HydratorInterface;
@@ -50,6 +51,9 @@ class MotifModificationServiceSaisieForm extends AbstractForm
             'type'    => 'Checkbox',
         ]);
 
+        // Seuls les champs autres dont le libellé est paramétré sont proposés
+        ChampsAutres::add($this, 'motif_modification_service');
+
         $this->add(new Csrf('security'));
         $this->add([
             'name'       => 'submit',
@@ -73,7 +77,7 @@ class MotifModificationServiceSaisieForm extends AbstractForm
      */
     public function getInputFilterSpecification()
     {
-        return [
+        return ChampsAutres::inputFilterSpecification($this) + [
             'code' => [
                 'required' => true,
             ],
@@ -116,6 +120,7 @@ class MotifModificationServiceHydrator implements HydratorInterface
         $object->setLibelle($data['libelle']);
         $object->setMultiplicateur($data['multiplicateur']);
         $object->setDecharge($data['decharge']);
+        ChampsAutres::hydrate($data, $object);
 
         return $object;
     }
@@ -138,7 +143,7 @@ class MotifModificationServiceHydrator implements HydratorInterface
             , 'multiplicateur' => $object->getMultiplicateur()
             , 'decharge'       => $object->getDecharge()
             ,
-        ];
+        ] + ChampsAutres::extract($object);
 
         return $data;
     }

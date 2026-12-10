@@ -50,9 +50,13 @@ echo $this->messenger()->addCurrentMessagesFromFlashMessenger();
     <div class="col-sm-6">
         <?= $this->formControlGroup($form->get('domaineFonctionnel')) ?>
     </div>
-    <div class="col-sm-6">
-        <?= $this->formControlGroup($form->get('autre1')) ?>
-    </div>
+</div>
+<div class="row">
+    <?php for ($i = 1; $i <= 5; $i++): if ($form->has('autre' . $i)): ?>
+        <div class="col-sm-6">
+            <?= $this->formControlGroup($form->get('autre' . $i)) ?>
+        </div>
+    <?php endif; endfor; ?>
 </div>
 
 <?php

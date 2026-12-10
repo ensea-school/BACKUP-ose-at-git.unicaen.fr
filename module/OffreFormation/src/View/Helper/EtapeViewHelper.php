@@ -2,6 +2,7 @@
 
 namespace OffreFormation\View\Helper;
 
+use Administration\Form\ChampsAutres;
 use Application\Provider\Privileges;
 use Application\Util;
 use Laminas\View\Helper\AbstractHtmlElement;
@@ -70,6 +71,9 @@ class EtapeViewHelper extends AbstractHtmlElement
             "Spécif. échanges"                          => $entity->getSpecifiqueEchanges() ? 'Oui' : 'Non',
             "Domaine fonctionnel"                       => $entity->getDomaineFonctionnel() ?: "Aucun",
         ];
+
+        // Champs autres : uniquement ceux dont le libellé est paramétré
+        $vars += ChampsAutres::fiche($entity, 'etape');
 
         $html = "<dl class=\"etape dl-horizontal\">\n";
         foreach ($vars as $key => $value) {

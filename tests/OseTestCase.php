@@ -19,7 +19,7 @@ class OseTestCase extends TestCase
         }
 
         if (is_array($actual)
-            && !array_key_exists('ANNEE_ID', $actual)
+            && !array_key_exists('annee_id', $actual)
             && !array_key_exists('lignesAPayer', $actual)
             && !array_key_exists('heuresAA', $actual)
         ) {
